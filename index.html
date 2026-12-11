@@ -330,7 +330,7 @@
     }
 
     .bottom-nav-inner {
-      max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+      max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
       background: var(--card); border-radius: 28px; padding: 8px; box-shadow: 8px 8px 22px var(--sh-dark), -6px -6px 16px var(--sh-light);
       pointer-events: auto;
     }
@@ -351,11 +351,38 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, .25); display: flex; flex-direction: column; gap: 12px;
     }
 
-    #print-area { display: none; }
-    @media print {
-      body > *:not(#print-area) { display: none !important; }
-      #print-area { display: block !important; color: #000; padding: 12mm; font-family: Georgia, serif; }
-    }
+    /* ---------- SATURDAY TESTS MODULE ---------- */
+    .tx-ov { position: fixed; inset: 0; z-index: 70; background: var(--canvas); overflow: auto; display: flex; flex-direction: column; }
+    .tx-ov[hidden], #tx-dlg[hidden] { display: none; }
+    .tx-bar { position: sticky; top: 0; z-index: 3; background: var(--canvas); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tx-bar h2 { margin: 0; font: 800 15px Manrope, sans-serif; min-width: 0; }
+    .tx-body { padding: 4px 14px 120px; display: flex; flex-direction: column; gap: 12px; max-width: 760px; width: 100%; margin: 0 auto; }
+    .tx-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--canvas); padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .tx-card { background: var(--card); border-radius: 18px; padding: 14px; box-shadow: var(--raise-sm); display: flex; flex-direction: column; gap: 10px; }
+    .tx-card h3 { margin: 0; font-size: 13px; font-weight: 800; }
+    .tx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .tx-q { border-radius: 14px; padding: 10px; box-shadow: var(--inset); display: flex; flex-direction: column; gap: 8px; }
+    .tx-q textarea, .tx-q input, .tx-ins input, .tx-card input, .tx-card select { width: 100%; border: 0; border-radius: 12px; padding: 9px 11px; background: var(--card); color: var(--ink); font-size: 13px; box-shadow: var(--inset); min-height: 40px; font-family: inherit; }
+    .tx-q textarea { min-height: 60px; resize: vertical; }
+    .tx-row { display: flex; gap: 8px; align-items: center; }
+    .tx-row > * { min-width: 0; }
+    .tx-tabs { display: flex; gap: 8px; }
+    .tx-tabs .btn.on { background: linear-gradient(145deg, #ff9a3d, #e8660c); color: #fff; }
+    .tx-prev img { width: 100%; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); margin-bottom: 12px; background: #fff; }
+    .tx-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .tx-kpi { background: var(--card); border-radius: 14px; padding: 10px 6px; text-align: center; box-shadow: var(--raise-sm); }
+    .tx-kpi b { display: block; font-size: 20px; }
+    .tx-kpi span { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .tx-err { color: var(--red); font-size: 11px; font-weight: 700; min-height: 14px; }
+    .tx-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tx-table th, .tx-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+    .tx-table th { font-size: 10px; text-transform: uppercase; color: var(--muted); }
+    .tx-tag { display: inline-flex; border-radius: 999px; padding: 3px 9px; font-size: 10px; font-weight: 800; }
+    .tx-tag.good { background: #dcf1e5; color: #1f6d46; } .tx-tag.bad { background: #f7e0df; color: #a83832; }
+    .tx-video { width: 100%; max-height: 260px; border-radius: 14px; background: #000; object-fit: cover; }
+    .btn.danger { color: var(--red); }
+    #tx-dlg { z-index: 95; }
+    #tx-dlg .modal-card { max-height: 90vh; overflow: auto; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .modal-title { margin: 0; font: 700 16px Manrope, sans-serif; }
 
@@ -671,18 +698,11 @@
             <div class="empty-box">No syllabus entries recorded yet.</div>
           </div>
         </div>
+      </section>
 
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">Saturday Tests</h2>
-              <p class="panel-sub">Weekly assessments &amp; Principal approval status</p>
-            </div>
-          </div>
-          <div id="saturday-tests-container" class="item-stack">
-            <div class="empty-box">No Saturday tests scheduled for your class yet.</div>
-          </div>
-        </div>
+      <!-- TAB: SATURDAY TESTS -->
+      <section id="tab-tests" class="tab-panel" style="display:none;flex-direction:column;gap:14px">
+        <div id="tests-tab-host" style="display:flex;flex-direction:column;gap:14px"></div>
       </section>
 
       <!-- TAB 4: NOTICES & NOTIFICATIONS -->
@@ -728,6 +748,10 @@
           <svg class="ic" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>
           <span>Academics</span>
         </button>
+        <button type="button" class="tab-btn" data-tab="tests">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/></svg>
+          <span>Tests</span>
+        </button>
         <button type="button" class="tab-btn" data-tab="notices">
           <svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
           <span>Notices</span>
@@ -739,25 +763,6 @@
   <!-- ===================================================================== -->
   <!-- 3. FORGOT MOBILE ID OR PASSWORD MODAL (LOGS REQUEST FOR PRINCIPAL)    -->
   <!-- ===================================================================== -->
-  <div id="paper-modal" class="modal-backdrop" hidden>
-    <form id="paper-form" class="modal-card" novalidate style="max-height:92vh;overflow:auto">
-      <div class="modal-head">
-        <h2 id="paper-title" class="modal-title">Saturday Test</h2>
-        <button id="paper-close-btn" type="button" class="btn small">✕</button>
-      </div>
-      <p id="paper-hint" style="margin:0;font-size:12px;color:var(--muted);line-height:1.5"></p>
-      <div class="field">
-        <label for="paper-text">Question Paper *</label>
-        <textarea id="paper-text" rows="12" maxlength="20000" placeholder="Write the questions here"></textarea>
-      </div>
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button id="paper-cancel-btn" type="button" class="btn">Close</button>
-        <button id="paper-submit-btn" type="submit" class="btn primary">Submit to Principal</button>
-      </div>
-    </form>
-  </div>
-  <div id="print-area"></div>
-
   <div id="forgot-modal" class="modal-backdrop" hidden>
     <form id="forgot-request-form" class="modal-card" novalidate>
       <div class="modal-head">
@@ -1647,96 +1652,848 @@
             `;
           }).join('');
         }
+        renderTestsTab();
+      }
 
-        const tstContainer = document.getElementById('saturday-tests-container');
-        if (!testList.length) {
-          tstContainer.innerHTML = `<div class="empty-box">No Saturday tests scheduled for your class yet.</div>`;
-        } else {
-          tstContainer.innerHTML = testList.map(t => {
-            const approved = Boolean(t.principal_approved);
-            const rejected = !approved && t.status_label === 'Rejected';
-            const submitted = !approved && Boolean(t.teacher_reviewed);
-            const hasPaper = t.question_paper && !/^Draft Saturday test generated/.test(t.question_paper);
-            let badge, action = '';
-            if (approved) {
-              badge = '<span class="badge ok">Approved</span>';
-              action = hasPaper ? `<button type="button" class="btn small primary" data-test-act="print" data-id="${escapeHtml(t.id)}">Print Paper</button>` : '';
-            } else if (submitted) {
-              badge = '<span class="badge warn">Waiting for Principal</span>';
-              action = `<button type="button" class="btn small" data-test-act="view" data-id="${escapeHtml(t.id)}">View Paper</button>`;
-            } else if (rejected) {
-              badge = '<span class="badge warn">Rejected</span>';
-              action = `<button type="button" class="btn small primary" data-test-act="write" data-id="${escapeHtml(t.id)}">Edit &amp; Resubmit</button>`;
-            } else {
-              badge = '<span class="badge warn">Paper needed</span>';
-              action = `<button type="button" class="btn small primary" data-test-act="write" data-id="${escapeHtml(t.id)}">Write Paper</button>`;
+      /* ===== Tiny offline QR encoder (byte mode, error-correction level M, versions 1-10) ===== */
+      const QR = (() => {
+        const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+        const NUM_BLOCKS    = [0,  1,  1,  1,  2,  2,  4,  4,  4,  5,  5];
+        const gfMul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+        const rsDivisor = degree => {
+          const r = new Array(degree - 1).fill(0); r.push(1);
+          let root = 1;
+          for (let i = 0; i < degree; i++) {
+            for (let j = 0; j < r.length; j++) { r[j] = gfMul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; }
+            root = gfMul(root, 0x02);
+          }
+          return r;
+        };
+        const rsRemainder = (data, div) => {
+          const r = div.map(() => 0);
+          for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= gfMul(c, f); }); }
+          return r;
+        };
+        const rawModules = v => {
+          let r = (16 * v + 128) * v + 64;
+          if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+          return r;
+        };
+        const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC_PER_BLOCK[v] * NUM_BLOCKS[v];
+        const alignPos = v => {
+          if (v === 1) return [];
+          const n = Math.floor(v / 7) + 2, size = v * 4 + 17;
+          const step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2;
+          const res = [6];
+          for (let pos = size - 7; res.length < n; pos -= step) res.splice(1, 0, pos);
+          return res;
+        };
+        const bit = (x, i) => ((x >>> i) & 1) !== 0;
+
+        function encode(text) {
+          const bytes = Array.from(new TextEncoder().encode(String(text)));
+          let ver = 1;
+          for (; ver <= 10; ver++) {
+            const cc = ver < 10 ? 8 : 16;
+            if (4 + cc + bytes.length * 8 <= dataCodewords(ver) * 8) break;
+          }
+          if (ver > 10) throw new Error('QR data too long');
+          const cap = dataCodewords(ver);
+          const bits = [];
+          const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+          put(0x4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+          put(0, Math.min(4, cap * 8 - bits.length));
+          while (bits.length % 8) bits.push(0);
+          for (let pad = 0xEC; bits.length < cap * 8; pad ^= 0xEC ^ 0x11) put(pad, 8);
+          const data = [];
+          for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+
+          // blocks + error correction + interleave
+          const nb = NUM_BLOCKS[ver], eccLen = ECC_PER_BLOCK[ver];
+          const rawCw = Math.floor(rawModules(ver) / 8);
+          const shortCount = nb - (rawCw % nb), shortLen = Math.floor(rawCw / nb);
+          const blocks = [], div = rsDivisor(eccLen);
+          for (let i = 0, k = 0; i < nb; i++) {
+            const dat = data.slice(k, k + shortLen - eccLen + (i < shortCount ? 0 : 1));
+            k += dat.length;
+            const ecc = rsRemainder(dat, div);
+            if (i < shortCount) dat.push(0);
+            blocks.push(dat.concat(ecc));
+          }
+          const all = [];
+          for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - eccLen || j >= shortCount) all.push(b[i]); });
+
+          // matrix
+          const size = ver * 4 + 17;
+          const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+          const fn  = Array.from({ length: size }, () => new Array(size).fill(false));
+          const setFn = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; };
+          for (let i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+          const finder = (cx, cy) => {
+            for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+              const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+              if (x >= 0 && x < size && y >= 0 && y < size) setFn(x, y, d !== 2 && d !== 4);
             }
-            return `
-              <div class="item-card" style="flex-wrap:wrap">
-                <div style="min-width:0;flex:1">
-                  <div class="stu-name">${escapeHtml(t.subject)} (${escapeHtml(t.class_name)} - ${escapeHtml(t.section)})</div>
-                  <div class="stu-meta">Date: ${escapeHtml(t.test_date || '—')} · ${escapeHtml(t.chapters_pages || '')}</div>
-                </div>
-                ${badge}
-                ${action ? `<div style="width:100%;display:flex;justify-content:flex-end">${action}</div>` : ''}
-              </div>
-            `;
-          }).join('');
+          };
+          finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+          const ap = alignPos(ver);
+          ap.forEach((ay, i) => ap.forEach((ax, j) => {
+            if ((i === 0 && j === 0) || (i === 0 && j === ap.length - 1) || (i === ap.length - 1 && j === 0)) return;
+            for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setFn(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+          }));
+          const drawFormat = mask => {
+            const d = (0 << 3) | mask; let rem = d;
+            for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+            const b = ((d << 10) | rem) ^ 0x5412;
+            for (let i = 0; i <= 5; i++) setFn(8, i, bit(b, i));
+            setFn(8, 7, bit(b, 6)); setFn(8, 8, bit(b, 7)); setFn(7, 8, bit(b, 8));
+            for (let i = 9; i < 15; i++) setFn(14 - i, 8, bit(b, i));
+            for (let i = 0; i < 8; i++) setFn(size - 1 - i, 8, bit(b, i));
+            for (let i = 8; i < 15; i++) setFn(8, size - 15 + i, bit(b, i));
+            setFn(8, size - 8, true);
+          };
+          drawFormat(0);
+          if (ver >= 7) {
+            let rem = ver;
+            for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+            const b = (ver << 12) | rem;
+            for (let i = 0; i < 18; i++) { const c = bit(b, i), a = size - 11 + (i % 3), k = Math.floor(i / 3); setFn(a, k, c); setFn(k, a, c); }
+          }
+          // data placement
+          let bi = 0;
+          for (let right = size - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+              const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+              if (!fn[y][x] && bi < all.length * 8) { mod[y][x] = bit(all[bi >>> 3], 7 - (bi & 7)); bi++; }
+            }
+          }
+          const applyMask = m => {
+            for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+              if (fn[y][x]) continue;
+              const inv = [(x + y) % 2 === 0, y % 2 === 0, x % 3 === 0, (x + y) % 3 === 0,
+                (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x * y) % 2 + (x * y) % 3 === 0,
+                ((x * y) % 2 + (x * y) % 3) % 2 === 0, ((x + y) % 2 + (x * y) % 3) % 2 === 0][m];
+              if (inv) mod[y][x] = !mod[y][x];
+            }
+          };
+          const penalty = () => {
+            let p = 0;
+            const line = get => {
+              let run = 1;
+              for (let i = 1; i < size; i++) { if (get(i) === get(i - 1)) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; }
+              const s = Array.from({ length: size }, (_, i) => (get(i) ? 1 : 0)).join('');
+              const pats = ['10111010000', '00001011101'];
+              pats.forEach(pt => { let k = s.indexOf(pt); while (k !== -1) { p += 40; k = s.indexOf(pt, k + 1); } });
+            };
+            for (let y = 0; y < size; y++) line(i => mod[y][i]);
+            for (let x = 0; x < size; x++) line(i => mod[i][x]);
+            for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) {
+              const c = mod[y][x]; if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3;
+            }
+            let dark = 0; mod.forEach(r => r.forEach(c => { if (c) dark++; }));
+            p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+            return p;
+          };
+          let best = 0, bestP = Infinity;
+          for (let m = 0; m < 8; m++) { applyMask(m); drawFormat(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } applyMask(m); }
+          applyMask(best); drawFormat(best);
+          return mod;
         }
+        return { encode };
+      })();
+
+
+      /* ===== Saturday Test paper model, A4 renderer (canvas) and PDF writer ===== */
+      const PAGE_W = 1240, PAGE_H = 1754, PAGE_M = 90;           // A4 at 150 dpi
+      const PAPER_FONT = '"Times New Roman","Noto Serif","Liberation Serif","Noto Serif Kannada",serif';
+      const fmtMark = n => (Math.round(Number(n) * 100) / 100).toString();
+
+      function defaultPaper(test, schoolName) {
+        const blank = n => Array.from({ length: n }, () => ({ q: '' }));
+        return {
+          v: 1,
+          schoolName: schoolName || 'SCHOOL NAME',
+          subLine: '',
+          examTitle: 'SATURDAY TEST',
+          className: test.class_name || '',
+          section: test.section || '',
+          subject: test.subject || '',
+          time: '1 HOUR',
+          date: test.test_date || '',
+          instructions: ['All questions are compulsory.', 'Marks are indicated against each section.'],
+          sections: [
+            { key: 'A', title: 'FILL IN THE BLANKS', marks: 1, mcq: false, items: blank(5) },
+            { key: 'B', title: 'MULTIPLE CHOICE QUESTIONS', marks: 1, mcq: true, items: Array.from({ length: 5 }, () => ({ q: '', opts: ['', '', '', ''] })) },
+            { key: 'C', title: 'SHORT ANSWER QUESTIONS', marks: 2, mcq: false, items: blank(5) },
+            { key: 'D', title: 'WORD PROBLEM', marks: 5, mcq: false, items: blank(1) }
+          ]
+        };
+      }
+      const paperTotal = p => p.sections.reduce((t, s) => t + (Number(s.marks) || 0) * s.items.length, 0);
+      const sectionHeading = s => {
+        const n = s.items.length, m = Number(s.marks) || 0;
+        return `SECTION ${s.key} — ${String(s.title || '').toUpperCase()} (${n} × ${fmtMark(m)} = ${fmtMark(n * m)} Marks)`;
+      };
+
+      /** Plain-text version (what the Principal reads when reviewing). */
+      function paperToText(p) {
+        const out = [`${String(p.schoolName).toUpperCase()}`];
+        if (p.subLine) out.push(p.subLine);
+        out.push(`${p.examTitle} | CLASS: ${p.className} - ${p.section} | SUBJECT: ${p.subject}`);
+        out.push(`TIME: ${p.time} | MAXIMUM MARKS: ${fmtMark(paperTotal(p))}`, '', 'GENERAL INSTRUCTIONS:');
+        p.instructions.filter(Boolean).forEach((t, i) => out.push(`${i + 1}. ${t}`));
+        let n = 0;
+        p.sections.forEach(s => {
+          out.push('', sectionHeading(s));
+          s.items.forEach(it => {
+            n++; out.push(`${n}. ${it.q}`);
+            if (s.mcq) out.push('   ' + ['a', 'b', 'c', 'd'].map((l, i) => `(${l}) ${it.opts[i] || ''}`).join('    '));
+          });
+        });
+        return out.join('\n');
       }
 
-      // ---- Saturday test: write / submit / print ----
+      function wrapLines(ctx, text, maxW) {
+        const lines = [];
+        String(text || '').split('\n').forEach(par => {
+          const words = par.split(/\s+/).filter(Boolean);
+          if (!words.length) { lines.push(''); return; }
+          let cur = '';
+          words.forEach(w => {
+            const t = cur ? cur + ' ' + w : w;
+            if (ctx.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+          });
+          lines.push(cur);
+        });
+        return lines;
+      }
+      function drawQr(ctx, matrix, x, y, size) {
+        const quiet = 2, n = matrix.length, cell = size / (n + quiet * 2);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size); ctx.fillStyle = '#000';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (matrix[r][c]) ctx.fillRect(x + (c + quiet) * cell, y + (r + quiet) * cell, Math.ceil(cell), Math.ceil(cell));
+      }
+
+      /** Common page helper */
+      function pageKit() {
+        const pages = [];
+        const k = { pages, c: null, ctx: null, y: 0 };
+        k.newPage = () => {
+          const c = document.createElement('canvas'); c.width = PAGE_W; c.height = PAGE_H;
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PAGE_W, PAGE_H); ctx.fillStyle = '#000';
+          k.c = c; k.ctx = ctx; k.y = PAGE_M; pages.push(c);
+        };
+        k.ensure = h => { if (k.y + h > PAGE_H - PAGE_M - 20) k.newPage(); };
+        k.font = (px, bold) => { k.ctx.font = `${bold ? 'bold ' : ''}${px}px ${PAPER_FONT}`; };
+        k.footer = label => {
+          pages.forEach((c, i) => {
+            const g = c.getContext('2d'); g.fillStyle = '#555'; g.font = `20px ${PAPER_FONT}`; g.textAlign = 'center';
+            g.fillText(`${label ? label + '  ·  ' : ''}Page ${i + 1} of ${pages.length}`, PAGE_W / 2, PAGE_H - 40); g.textAlign = 'left'; g.fillStyle = '#000';
+          });
+        };
+        k.newPage();
+        return k;
+      }
+
+      /** Structured paper -> canvases. o = { student:{name,roll}, qr: matrix|null, paperId } */
+      function paperPages(p, o = {}) {
+        const k = pageKit();
+        let ctx = k.ctx;
+        const W = PAGE_W - PAGE_M * 2;
+        // --- header (QR box top-right) ---
+        const boxW = 250, boxX = PAGE_W - PAGE_M - boxW, boxY = PAGE_M - 20;
+        const hx0 = PAGE_M, hx1 = boxX - 20, hcx = (hx0 + hx1) / 2, hw = hx1 - hx0;
+        ctx.textAlign = 'center';
+        let fs = 54; k.font(fs, true);
+        const sname = String(p.schoolName || '').toUpperCase();
+        while (ctx.measureText(sname).width > hw && fs > 28) { fs -= 2; k.font(fs, true); }
+        let y = PAGE_M + 40; ctx.fillText(sname, hcx, y);
+        const centerLine = (txt, px, bold, gap) => {
+          if (!txt) return; k.font(px, bold);
+          wrapLines(ctx, txt, hw).forEach(l => { y += gap; ctx.fillText(l, hcx, y); });
+        };
+        centerLine(p.subLine, 28, false, 38);
+        centerLine(String(p.examTitle || '').toUpperCase(), 32, true, 44);
+        centerLine(`CLASS: ${String(p.className).replace(/^class\s*/i, '').toUpperCase()}${p.section ? ' - ' + p.section : ''} | SUBJECT: ${String(p.subject).toUpperCase()}`, 28, true, 42);
+        centerLine(`TIME: ${String(p.time).toUpperCase()} | MAXIMUM MARKS: ${fmtMark(paperTotal(p))}`, 28, true, 42);
+        ctx.textAlign = 'left';
+        // QR box
+        ctx.strokeStyle = '#888'; ctx.lineWidth = 2; ctx.strokeRect(boxX, boxY, boxW, 300);
+        if (o.qr) drawQr(ctx, o.qr, boxX + 10, boxY + 10, boxW - 20); else { k.font(20, false); ctx.fillText('QR', boxX + 100, boxY + 120); }
+        ctx.textAlign = 'center'; k.font(18, false);
+        ctx.fillText('SCAN FOR VALUATION', boxX + boxW / 2, boxY + 268);
+        ctx.fillText(`PAPER ID: ${o.paperId || '—'}`, boxX + boxW / 2, boxY + 290);
+        ctx.textAlign = 'left';
+        y = Math.max(y, boxY + 300) + 50; k.y = y;
+        // --- student row ---
+        k.font(26, false);
+        const cols = [['Name:', 0.40, (o.student && o.student.name) || ''], ['Roll No.:', 0.20, (o.student && o.student.roll) || ''], ['Date:', 0.22, p.date || ''], ['Section:', 0.12, p.section || '']];
+        let x = PAGE_M; const gap = (W - W * cols.reduce((a, c) => a + c[1], 0)) / (cols.length - 1);
+        cols.forEach(([lab, frac, val]) => {
+          const w = W * frac; k.font(26, false); ctx.fillText(lab, x, k.y);
+          const lw = ctx.measureText(lab).width + 8;
+          ctx.beginPath(); ctx.moveTo(x + lw, k.y + 4); ctx.lineTo(x + w, k.y + 4); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
+          if (val) { k.font(24, false); ctx.fillText(String(val), x + lw + 8, k.y - 2); }
+          x += w + gap;
+        });
+        k.y += 28;
+        [0, 6].forEach(d => { ctx.beginPath(); ctx.moveTo(PAGE_M, k.y + d); ctx.lineTo(PAGE_W - PAGE_M, k.y + d); ctx.lineWidth = 2; ctx.strokeStyle = '#777'; ctx.stroke(); });
+        k.y += 44;
+        // --- instructions ---
+        const ins = (p.instructions || []).filter(Boolean);
+        if (ins.length) {
+          k.ensure(60); k.ctx = k.ctx; ctx = k.ctx; k.font(28, true); ctx.fillText('GENERAL INSTRUCTIONS:', PAGE_M, k.y); k.y += 38;
+          k.font(26, false);
+          ins.forEach((t, i) => wrapLines(ctx, `${i + 1}. ${t}`, W).forEach(l => { k.ensure(36); ctx = k.ctx; k.font(26, false); ctx.fillText(l, PAGE_M, k.y); k.y += 34; }));
+          k.y += 6; ctx.beginPath(); ctx.moveTo(PAGE_M, k.y); ctx.lineTo(PAGE_W - PAGE_M, k.y); ctx.lineWidth = 2; ctx.strokeStyle = '#777'; ctx.stroke(); k.y += 46;
+        }
+        // --- sections ---
+        let n = 0;
+        p.sections.forEach(s => {
+          k.ensure(110); ctx = k.ctx; k.font(28, true);
+          wrapLines(ctx, sectionHeading(s), W).forEach(l => { ctx.fillText(l, PAGE_M, k.y); k.y += 38; });
+          k.y += 4;
+          s.items.forEach(it => {
+            n++;
+            k.font(26, false); ctx = k.ctx;
+            const qLines = wrapLines(ctx, it.q, W - 80);
+            const optRows = [];
+            if (s.mcq) {
+              const opts = ['a', 'b', 'c', 'd'].map((l, i) => `(${l}) ${it.opts[i] || ''}`);
+              const mx = Math.max(...opts.map(t => ctx.measureText(t).width));
+              if (mx * 4 + 60 <= W - 80) optRows.push({ cols: 4, opts });
+              else if (mx * 2 + 40 <= W - 80) { optRows.push({ cols: 2, opts: opts.slice(0, 2) }, { cols: 2, opts: opts.slice(2) }); }
+              else opts.forEach(t => optRows.push({ cols: 1, opts: [t] }));
+            }
+            k.ensure(qLines.length * 36 + optRows.length * 34 + 20); ctx = k.ctx; k.font(26, false);
+            ctx.fillText(`${n}.`, PAGE_M + 16, k.y);
+            qLines.forEach(l => { ctx.fillText(l, PAGE_M + 80, k.y); k.y += 36; });
+            optRows.forEach(r => { const cw = (W - 80) / r.cols; r.opts.forEach((t, i) => ctx.fillText(t, PAGE_M + 80 + i * cw, k.y)); k.y += 34; });
+            k.y += 8;
+          });
+          k.y += 14;
+        });
+        k.ensure(60); ctx = k.ctx; k.font(28, true); ctx.textAlign = 'center';
+        ctx.fillText('--- END OF QUESTION PAPER ---', PAGE_W / 2, k.y + 10); ctx.textAlign = 'left';
+        k.footer(o.footer || '');
+        return k.pages;
+      }
+
+      /** Principal-written (plain text) paper -> canvases. */
+      function textPaperPages(t, schoolName, text, o = {}) {
+        const k = pageKit(); let ctx = k.ctx; const W = PAGE_W - PAGE_M * 2;
+        const boxW = 250, boxX = PAGE_W - PAGE_M - boxW, boxY = PAGE_M - 20, hw = boxX - 20 - PAGE_M, hcx = PAGE_M + hw / 2;
+        ctx.textAlign = 'center'; let fs = 54; k.font(fs, true);
+        const sname = String(schoolName || '').toUpperCase();
+        while (ctx.measureText(sname).width > hw && fs > 28) { fs -= 2; k.font(fs, true); }
+        ctx.fillText(sname, hcx, PAGE_M + 40);
+        k.font(32, true); ctx.fillText('SATURDAY TEST', hcx, PAGE_M + 90);
+        k.font(28, true); ctx.fillText(`CLASS: ${String(t.class_name).replace(/^class\s*/i, '').toUpperCase()} - ${t.section} | SUBJECT: ${String(t.subject).toUpperCase()}`, hcx, PAGE_M + 134);
+        ctx.fillText(`MAXIMUM MARKS: ${fmtMark(t.max_marks || 0)}`, hcx, PAGE_M + 176); ctx.textAlign = 'left';
+        ctx.strokeStyle = '#888'; ctx.lineWidth = 2; ctx.strokeRect(boxX, boxY, boxW, 300);
+        if (o.qr) drawQr(ctx, o.qr, boxX + 10, boxY + 10, boxW - 20);
+        ctx.textAlign = 'center'; k.font(18, false); ctx.fillText('SCAN FOR VALUATION', boxX + boxW / 2, boxY + 268); ctx.fillText(`PAPER ID: ${o.paperId || '—'}`, boxX + boxW / 2, boxY + 290); ctx.textAlign = 'left';
+        k.y = boxY + 340; k.font(26, false);
+        ctx.fillText('Name: ____________________________', PAGE_M, k.y); ctx.fillText('Roll No.: ________', PAGE_M + 560, k.y); ctx.fillText(`Date: ${t.test_date || '__________'}`, PAGE_M + 840, k.y);
+        if (o.student) { k.font(24, false); ctx.fillText(o.student.name || '', PAGE_M + 90, k.y - 4); ctx.fillText(String(o.student.roll || ''), PAGE_M + 690, k.y - 4); }
+        k.y += 50; k.font(26, false);
+        wrapLines(ctx, text, W).forEach(l => { k.ensure(36); ctx = k.ctx; k.font(26, false); ctx.fillText(l, PAGE_M, k.y); k.y += 36; });
+        k.footer(o.footer || '');
+        return k.pages;
+      }
+
+      /** Valuation report table -> canvases. rep = { school, title, className, section, subject, date, paperName, total, rows:[{roll,name,obtained,pct,tag}] } */
+      function reportPages(rep) {
+        const k = pageKit(); let ctx = k.ctx; const W = PAGE_W - PAGE_M * 2;
+        ctx.textAlign = 'center'; k.font(46, true); ctx.fillText(String(rep.school || '').toUpperCase(), PAGE_W / 2, k.y + 30);
+        k.font(30, true); ctx.fillText('SATURDAY TEST — VALUATION REPORT', PAGE_W / 2, k.y + 78);
+        k.font(26, false); ctx.fillText(`${rep.className}${rep.section ? ' - ' + rep.section : ''}  |  ${rep.subject}  |  Test date: ${rep.date}`, PAGE_W / 2, k.y + 118);
+        ctx.textAlign = 'left'; k.y += 170;
+        const cols = [['Roll', 90], ['Student', 330], ['Question Paper', 280], ['Total', 100], ['Obtained', 130], ['%', 90], ['Status', 130]];
+        const sum = cols.reduce((a, c) => a + c[1], 0), sc = W / sum; const xs = []; let acc = PAGE_M;
+        cols.forEach(c => { xs.push(acc); acc += c[1] * sc; });
+        const head = () => {
+          ctx = k.ctx; k.font(24, true); ctx.fillStyle = '#eee'; ctx.fillRect(PAGE_M, k.y - 30, W, 44); ctx.fillStyle = '#000';
+          cols.forEach((c, i) => ctx.fillText(c[0], xs[i] + 8, k.y));
+          k.y += 14; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(PAGE_M, k.y - 44, W, 44); k.y += 38;
+        };
+        head();
+        rep.rows.forEach(r => {
+          if (k.y + 40 > PAGE_H - PAGE_M - 30) { k.newPage(); k.y = PAGE_M + 40; head(); }
+          ctx = k.ctx; k.font(24, false);
+          const clip = (t, w) => { let s = String(t); while (ctx.measureText(s).width > w - 14 && s.length > 1) s = s.slice(0, -1); return s; };
+          const cells = [r.roll, r.name, rep.paperName, fmtMark(rep.total), fmtMark(r.obtained), Math.round(r.pct * 10) / 10 + '%', r.tag];
+          cells.forEach((c, i) => { if (i === 6) k.font(24, true); ctx.fillText(clip(c, cols[i][1] * sc), xs[i] + 8, k.y); });
+          ctx.strokeStyle = '#999'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PAGE_M, k.y + 14); ctx.lineTo(PAGE_W - PAGE_M, k.y + 14); ctx.stroke(); k.y += 44;
+        });
+        k.footer(`Report · ${rep.paperName}`);
+        return k.pages;
+      }
+
+      /** Canvases -> PDF Blob (A4, one JPEG image per page). */
+      function toJpeg(c, q) {
+        const bin = atob(c.toDataURL('image/jpeg', q || 0.9).split(',')[1]), jpg = new Uint8Array(bin.length);
+        for (let j = 0; j < bin.length; j++) jpg[j] = bin.charCodeAt(j);
+        return { jpg, width: c.width, height: c.height, isJpeg: true };
+      }
+      function canvasesToPdf(canvases, q) {
+        const enc = new TextEncoder(), chunks = []; let len = 0; const offsets = [];
+        const push = d => { const u = typeof d === 'string' ? enc.encode(d) : d; chunks.push(u); len += u.length; };
+        const obj = (id, fn) => { offsets[id] = len; push(`${id} 0 obj\n`); fn(); push('\nendobj\n'); };
+        const n = canvases.length;
+        push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+        obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+        obj(2, () => push(`<< /Type /Pages /Count ${n} /Kids [${canvases.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`));
+        canvases.forEach((c, i) => {
+          const pg = 3 + i * 3, ct = pg + 1, im = pg + 2;
+          const jp = c.jpg ? c : toJpeg(c, q), jpg = jp.jpg;
+          obj(pg, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+          const content = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+          obj(ct, () => push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+          obj(im, () => { push(`<< /Type /XObject /Subtype /Image /Width ${jp.width} /Height ${jp.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); push(jpg); push('\nendstream'); });
+        });
+        const xref = len, total = 3 + n * 3;
+        push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+        for (let i = 1; i < total; i++) push(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+        push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+
+      // =====================================================================
+      // SATURDAY TESTS MODULE  (tests tab, paper setter, PDF, valuation, archive, delete)
+      // =====================================================================
+      const $x = id => document.getElementById(id);
+      const TX = { P: null, test: null, ro: false, V: null, tab: 'edit' };
+      const txLive = () => testList.filter(t => !t.deleted_at);
+      const txIsReal = t => !!(t.question_paper && !/^Draft Saturday test generated/.test(t.question_paper));
+      const txPid = t => String(t.id).replace(/-/g, '').slice(0, 8).toUpperCase();
+      const txTotal = t => Number((t.paper_json && t.paper_json.totalMarks) || t.max_marks || 0);
+      const txFile = (t, what) => `${what}-${String(t.subject).replace(/[^A-Za-z0-9]+/g, '-')}-${String(t.class_name).replace(/[^A-Za-z0-9]+/g, '')}${t.section}-${t.test_date || 'nodate'}`;
+      function txPhone() {
+        let d = String(schoolRow?.phone || '').replace(/\D/g, '');
+        if (!d) { try { d = localStorage.getItem('sat_pr_phone') || ''; } catch (e) { } }
+        if (d.length === 10) d = '91' + d;
+        return d;
+      }
+      function txOv(id, html) {
+        let el = $x(id);
+        if (!el) { el = document.createElement('div'); el.id = id; el.className = 'tx-ov'; document.body.appendChild(el); }
+        el.innerHTML = html; el.hidden = false; return el;
+      }
+      function txClose(id) { const el = $x(id); if (el) { el.hidden = true; el.innerHTML = ''; } }
+      function txDialog(html) {
+        let el = $x('tx-dlg');
+        if (!el) { el = document.createElement('div'); el.id = 'tx-dlg'; el.className = 'modal-backdrop'; document.body.appendChild(el); }
+        el.innerHTML = `<div class="modal-card">${html}</div>`; el.hidden = false; return el;
+      }
+      const txDlgClose = () => { const el = $x('tx-dlg'); if (el) { el.hidden = true; el.innerHTML = ''; } };
+      const txTick = () => new Promise(r => setTimeout(r, 15));
+      function txPaperObj(t) {
+        if (!t.paper_json) return null;
+        try { return typeof t.paper_json === 'string' ? JSON.parse(t.paper_json) : t.paper_json; } catch (e) { return null; }
+      }
+      function txQrFor(t, roll) {
+        const subj = String(t.subject || '').replace(/\|/g, ' ');
+        return QR.encode(['S1', t.id, roll == null || roll === '' ? '-' : String(roll), subj, fmtMark(txTotal(t)), String(t.school_id || '').slice(0, 8)].join('|'));
+      }
+      function txNextSaturday() {
+        const d = new Date(getISTNow().dateStr + 'T00:00:00');
+        d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7));
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      // ---------------- Tests tab ----------------
+      function txState(t) {
+        if (t.principal_approved) return 'approved';
+        if (t.status_label === 'Rejected') return 'rejected';
+        if (t.teacher_reviewed && txIsReal(t)) return 'submitted';
+        return 'draft';
+      }
+      function txCard(t) {
+        const st = txState(t);
+        const badge = { approved: '<span class="badge ok">Approved</span>', submitted: '<span class="badge warn">Waiting for Principal</span>', rejected: '<span class="badge bad">Rejected</span>', draft: '<span class="badge warn">Paper needed</span>' }[st];
+        const id = escapeHtml(t.id);
+        const b = (act, label, cls = '') => `<button type="button" class="btn small ${cls}" data-tx="${act}" data-id="${id}">${label}</button>`;
+        let acts = '';
+        if (st === 'approved') acts = b('print', '📄 Paper PDF', 'primary') + b('val', '✅ Valuation', 'primary');
+        else if (st === 'submitted') acts = b('view', 'View Paper');
+        else if (st === 'rejected') acts = b('write', 'Edit &amp; Resubmit', 'primary');
+        else acts = b('write', 'Write Paper', 'primary');
+        acts += b('del', 'Delete', 'danger');
+        return `<div class="item-card" style="flex-wrap:wrap">
+          <div style="min-width:0;flex:1"><div class="stu-name">${escapeHtml(t.subject)} (${escapeHtml(t.class_name)} - ${escapeHtml(t.section)})</div>
+          <div class="stu-meta">Date: ${escapeHtml(t.test_date || '—')}${t.chapters_pages ? ' · ' + escapeHtml(t.chapters_pages) : ''}</div></div>${badge}
+          <div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${acts}</div></div>`;
+      }
+      function renderTestsTab() {
+        const host = $x('tests-tab-host'); if (!host) return;
+        const today = getISTNow().dateStr, all = txLive();
+        const upcoming = all.filter(t => !t.test_date || t.test_date >= today).sort((a, b) => String(a.test_date).localeCompare(String(b.test_date)));
+        const past = all.filter(t => t.test_date && t.test_date < today);
+        const dates = [...new Set(past.map(t => t.test_date))].sort().reverse();
+        const sel = TX.archDate || '';
+        const shown = sel ? past.filter(t => t.test_date === sel) : [];
+        host.innerHTML = `
+          <div class="panel"><div class="panel-head"><div><h2 class="panel-title">Saturday Tests</h2><p class="panel-sub">Today &amp; upcoming tests of your class</p></div>
+            <button type="button" class="btn small primary" data-tx="new">＋ New Test</button></div>
+            <div class="item-stack">${upcoming.length ? upcoming.map(txCard).join('') : '<div class="empty-box">No upcoming Saturday test. Tap “New Test” to create one.</div>'}</div></div>
+          <div class="panel"><div class="panel-head"><div><h2 class="panel-title">Test Archive</h2><p class="panel-sub">Tests whose date is over are kept here. Pick a date to open the paper.</p></div></div>
+            <div class="field" style="margin-bottom:10px"><label for="tx-arch-date">Test date</label><input id="tx-arch-date" type="date" value="${escapeHtml(sel)}" max="${escapeHtml(today)}"></div>
+            ${dates.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${dates.slice(0, 12).map(d => `<button type="button" class="btn small ${d === sel ? 'primary' : ''}" data-tx="arch" data-id="${escapeHtml(d)}">${escapeHtml(d)}</button>`).join('')}</div>` : ''}
+            <div class="item-stack">${sel ? (shown.length ? shown.map(txCard).join('') : '<div class="empty-box">No test on this date.</div>') : `<div class="empty-box">${past.length ? 'Choose a date above to see its tests.' : 'No past tests yet.'}</div>`}</div></div>`;
+        const di = $x('tx-arch-date'); if (di) di.onchange = () => { TX.archDate = di.value; renderTestsTab(); };
+      }
       document.addEventListener('click', e => {
-        const b = e.target.closest('[data-test-act]');
-        if (!b) return;
-        const t = testList.find(x => String(x.id) === b.dataset.id);
-        if (!t) return;
-        const act = b.dataset.testAct;
-        if (act === 'print') return printTestPaper(t);
-        openPaperModal(t, act === 'view');
+        const b = e.target.closest('[data-tx]'); if (!b) return;
+        const act = b.dataset.tx, id = b.dataset.id;
+        if (act === 'new') return txNewDialog();
+        if (act === 'arch') { TX.archDate = id; return renderTestsTab(); }
+        const t = testList.find(x => String(x.id) === id); if (!t) return;
+        if (act === 'write') return openSetter(t, false);
+        if (act === 'view') return openSetter(t, true);
+        if (act === 'print') return txPrintDialog(t);
+        if (act === 'val') return openValuation(t);
+        if (act === 'del') return txDeleteDialog(t);
       });
 
-      function openPaperModal(t, readOnly) {
-        const m = document.getElementById('paper-modal');
-        m.dataset.id = t.id;
-        document.getElementById('paper-title').textContent = `${t.subject} · ${t.class_name} - ${t.section}`;
-        const hasPaper = t.question_paper && !/^Draft Saturday test generated/.test(t.question_paper);
-        const ta = document.getElementById('paper-text');
-        ta.value = hasPaper ? t.question_paper : '';
-        ta.readOnly = !!readOnly;
-        document.getElementById('paper-hint').textContent = readOnly
-          ? 'Submitted to the Principal. You can print it after approval.'
-          : 'Write the questions, then submit. The Principal will approve or reject it, and you will get a notification.';
-        document.getElementById('paper-submit-btn').hidden = !!readOnly;
-        m.hidden = false;
+      function txNewDialog() {
+        if (!assignedClassName) { showToast('No class is assigned to you yet.', 'warn'); return; }
+        txDialog(`<div class="modal-head"><h2 class="modal-title">New Saturday Test</h2><button type="button" class="btn small" onclick="txDlgClose()">✕</button></div>
+          <p style="margin:0;font-size:12px;color:var(--muted)">Class ${escapeHtml(assignedClassName)} - ${escapeHtml(assignedSection)}</p>
+          <div class="field"><label>Subject *</label><input id="txn-sub" maxlength="80" placeholder="e.g. Mathematics"></div>
+          <div class="field"><label>Test date *</label><input id="txn-date" type="date" value="${txNextSaturday()}"></div>
+          <div class="field"><label>Chapters / pages</label><input id="txn-ch" maxlength="200" placeholder="e.g. Ch 4 to Ch 6"></div>
+          <div class="tx-err" id="txn-err"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" onclick="txDlgClose()">Cancel</button><button id="txn-ok" type="button" class="btn primary">Create &amp; Write Paper</button></div>`);
+        $x('txn-ok').onclick = async () => {
+          const sub = $x('txn-sub').value.trim(), date = $x('txn-date').value, ch = $x('txn-ch').value.trim();
+          if (sub.length < 2) { $x('txn-err').textContent = 'Enter the subject.'; return; }
+          if (!date) { $x('txn-err').textContent = 'Choose the date.'; return; }
+          $x('txn-ok').disabled = true;
+          const { data, error } = await sb.rpc('create_saturday_test', { p_subject: sub, p_date: date, p_chapters: ch });
+          if (error) { $x('txn-ok').disabled = false; $x('txn-err').textContent = error.message; return; }
+          txDlgClose(); await syncTeacherPortalData();
+          const t = testList.find(x => String(x.id) === String(data));
+          if (t) openSetter(t, false); else showToast('Test created.');
+        };
       }
-      function closePaperModal() { document.getElementById('paper-modal').hidden = true; }
-      document.getElementById('paper-close-btn').addEventListener('click', closePaperModal);
-      document.getElementById('paper-cancel-btn').addEventListener('click', closePaperModal);
-      document.getElementById('paper-form').addEventListener('submit', async e => {
-        e.preventDefault();
-        const m = document.getElementById('paper-modal');
-        const paper = document.getElementById('paper-text').value.trim();
-        if (paper.length < 10) { showToast('Please write the questions first.', 'warn'); return; }
-        const btn = document.getElementById('paper-submit-btn');
-        btn.disabled = true; btn.textContent = 'Submitting…';
-        const { error } = await sb.rpc('submit_saturday_test', { p_test_id: m.dataset.id, p_paper: paper });
-        btn.disabled = false; btn.textContent = 'Submit to Principal';
-        if (error) { showToast('Could not submit: ' + error.message, 'error'); return; }
-        closePaperModal();
-        showToast('Paper submitted to the Principal.');
-        await syncTeacherPortalData();
+      function txDeleteDialog(t) {
+        txDialog(`<div class="modal-head"><h2 class="modal-title">Delete this test?</h2></div>
+          <p style="margin:0;font-size:13px;line-height:1.6">${escapeHtml(t.subject)} · ${escapeHtml(t.class_name)} - ${escapeHtml(t.section)} · ${escapeHtml(t.test_date || '')}<br>The paper will be removed from your list and the <b>Principal will be notified</b> that you deleted it.</p>
+          <div class="tx-err" id="txd-err"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" onclick="txDlgClose()">Keep</button><button id="txd-ok" type="button" class="btn primary">Yes, delete</button></div>`);
+        $x('txd-ok').onclick = async () => {
+          $x('txd-ok').disabled = true;
+          const { error } = await sb.rpc('delete_saturday_test', { p_test_id: t.id });
+          if (error) { $x('txd-ok').disabled = false; $x('txd-err').textContent = error.message; return; }
+          txDlgClose(); showToast('Test deleted. Principal has been notified.'); await syncTeacherPortalData();
+        };
+      }
+      window.txDlgClose = txDlgClose;
+
+      // ---------------- Paper setter ----------------
+      function txSaveDraft() { try { localStorage.setItem('sat_draft_' + TX.test.id, JSON.stringify(TX.P)); } catch (e) { } }
+      function openSetter(t, ro) {
+        TX.test = t; TX.ro = !!ro; TX.tab = 'edit';
+        let P = txPaperObj(t);
+        if (!ro) { try { const d = localStorage.getItem('sat_draft_' + t.id); if (d) P = JSON.parse(d); } catch (e) { } }
+        if (!P && ro && txIsReal(t)) { TX.P = null; return renderSetter(); }
+        if (!P) P = defaultPaper(t, schoolRow?.name);
+        P.className = t.class_name; P.section = t.section; P.date = t.test_date || P.date; P.subject = t.subject;
+        TX.P = P; renderSetter();
+      }
+      function renderSetter() {
+        const t = TX.test, P = TX.P, ro = TX.ro, keepY = ($x('tx-set') || {}).scrollTop || 0;
+        const dis = ro ? 'disabled' : '';
+        let body;
+        if (!P) body = `<div class="tx-card"><h3>Paper</h3><pre style="white-space:pre-wrap;font:13px/1.6 Georgia,serif;margin:0">${escapeHtml(t.question_paper || '')}</pre></div>`;
+        else if (TX.tab === 'preview') body = '<div class="tx-prev" id="tx-prev"><div class="empty-box">Preparing preview…</div></div>';
+        else {
+          const f = (label, key, ph = '') => `<div class="field"><label>${label}</label><input data-p="${key}" value="${escapeHtml(P[key] || '')}" placeholder="${ph}" ${dis}></div>`;
+          body = `<div class="tx-card"><h3>Paper details</h3>
+            <div class="field"><label>School name</label><input data-p="schoolName" value="${escapeHtml(P.schoolName)}" ${dis}></div>
+            ${f('Sub-line (optional)', 'subLine', 'e.g. Affiliated to State Board')}
+            <div class="tx-grid">${f('Exam title', 'examTitle')}${f('Time', 'time', 'e.g. 1 HOUR')}</div>
+            <div class="tx-grid"><div class="field"><label>Class</label><input value="${escapeHtml(P.className)} - ${escapeHtml(P.section)}" disabled></div><div class="field"><label>Subject</label><input value="${escapeHtml(P.subject)}" disabled></div></div>
+            <div class="stu-meta">Total marks: <b id="tx-total">${fmtMark(paperTotal(P))}</b> · Date: ${escapeHtml(P.date || '')}</div></div>
+            <div class="tx-card"><h3>General instructions</h3>${P.instructions.map((x, i) => `<div class="tx-row tx-ins"><input data-ins="${i}" value="${escapeHtml(x)}" ${dis}>${ro ? '' : `<button type="button" class="btn small" data-set="delins" data-i="${i}">✕</button>`}</div>`).join('')}
+            ${ro ? '' : '<button type="button" class="btn small" data-set="addins">＋ Add instruction</button>'}</div>
+            ${P.sections.map((s, si) => `<div class="tx-card"><h3>Section ${s.key} — ${escapeHtml(s.title)}</h3>
+              <div class="tx-row"><div class="field" style="width:130px"><label>Marks each</label><input type="number" min="0" step="0.5" data-sm="${si}" value="${s.marks}" ${dis}></div><div class="stu-meta">${s.items.length} × ${fmtMark(s.marks)} = <b>${fmtMark(s.items.length * (Number(s.marks) || 0))}</b></div></div>
+              ${s.items.map((it, qi) => `<div class="tx-q"><div class="tx-row"><b style="font-size:12px">Q${qi + 1}</b><span style="flex:1"></span>${ro ? '' : `<button type="button" class="btn small" data-set="delq" data-s="${si}" data-i="${qi}">Remove</button>`}</div>
+                <textarea data-s="${si}" data-i="${qi}" data-f="q" placeholder="Type the question" ${dis}>${escapeHtml(it.q)}</textarea>
+                ${s.mcq ? `<div class="tx-grid">${['a', 'b', 'c', 'd'].map((l, oi) => `<input data-s="${si}" data-i="${qi}" data-o="${oi}" value="${escapeHtml(it.opts[oi] || '')}" placeholder="Option (${l})" ${dis}>`).join('')}</div>` : ''}</div>`).join('')}
+              ${ro ? '' : `<button type="button" class="btn small" data-set="addq" data-s="${si}">＋ Add Question</button>`}</div>`).join('')}`;
+        }
+        const tabs = P ? `<div class="tx-tabs"><button type="button" class="btn small ${TX.tab === 'edit' ? 'on' : ''}" data-set="tab" data-v="edit">Edit</button><button type="button" class="btn small ${TX.tab === 'preview' ? 'on' : ''}" data-set="tab" data-v="preview">A4 Preview</button></div>` : '';
+        const foot = ro || !P ? '' : `<div class="tx-foot"><button type="button" class="btn" data-set="draft">Save Draft</button><button type="button" class="btn primary" data-set="submit">Submit to Principal</button></div>`;
+        const el = txOv('tx-set', `<div class="tx-bar"><h2>${escapeHtml(t.subject)} · ${escapeHtml(t.class_name)} - ${escapeHtml(t.section)}</h2><button type="button" class="btn small" data-set="close">✕ Close</button></div>
+          <div class="tx-body">${tabs}${ro ? '<div class="stu-meta">Submitted to the Principal. You can print it after approval.</div>' : '<div class="stu-meta">Write every question yourself. Nothing is generated automatically.</div>'}${body}</div>${foot}`);
+        el.scrollTop = keepY;
+        if (P && TX.tab === 'preview') txRenderPreview();
+      }
+      async function txRenderPreview() {
+        await txTick();
+        const pages = paperPages(TX.P, { qr: txQrFor({ ...TX.test, paper_json: { totalMarks: paperTotal(TX.P) } }, '-'), paperId: txPid(TX.test) });
+        const host = $x('tx-prev'); if (!host) return;
+        host.innerHTML = pages.map(c => `<img alt="page" src="${c.toDataURL('image/jpeg', 0.8)}">`).join('');
+      }
+      function txMarksTotal() { const el = $x('tx-total'); if (el) el.textContent = fmtMark(paperTotal(TX.P)); }
+      document.addEventListener('input', e => {
+        const el = e.target, P = TX.P; if (!P || !$x('tx-set') || $x('tx-set').hidden || TX.ro) return;
+        if (el.dataset.p) P[el.dataset.p] = el.value;
+        else if (el.dataset.ins !== undefined) P.instructions[+el.dataset.ins] = el.value;
+        else if (el.dataset.sm !== undefined) { P.sections[+el.dataset.sm].marks = el.value === '' ? 0 : Number(el.value); txMarksTotal(); }
+        else if (el.dataset.o !== undefined) P.sections[+el.dataset.s].items[+el.dataset.i].opts[+el.dataset.o] = el.value;
+        else if (el.dataset.f === 'q') P.sections[+el.dataset.s].items[+el.dataset.i].q = el.value;
+        else return;
+        txSaveDraft();
+      });
+      function txValidate(P) {
+        if (!String(P.schoolName).trim()) return 'School name is empty.';
+        if (!String(P.examTitle).trim()) return 'Exam title is empty.';
+        if (!String(P.time).trim()) return 'Time is empty.';
+        for (const s of P.sections) {
+          if (!(Number(s.marks) > 0)) return `Section ${s.key}: marks must be more than 0.`;
+          if (!s.items.length) return `Section ${s.key} has no question. Add one or set marks.`;
+          for (let i = 0; i < s.items.length; i++) {
+            const it = s.items[i];
+            if (!String(it.q).trim()) return `Section ${s.key}, Q${i + 1} is empty.`;
+            if (s.mcq && it.opts.some(o => !String(o).trim())) return `Section ${s.key}, Q${i + 1}: fill all four options.`;
+          }
+        }
+        if (paperTotal(P) <= 0) return 'Total marks must be more than 0.';
+        return '';
+      }
+      document.addEventListener('click', async e => {
+        const b = e.target.closest('[data-set]'); if (!b) return;
+        const P = TX.P, a = b.dataset.set;
+        if (a === 'close') { txClose('tx-set'); return; }
+        if (a === 'tab') { TX.tab = b.dataset.v; return renderSetter(); }
+        if (!P) return;
+        if (a === 'addins') P.instructions.push('');
+        else if (a === 'delins') P.instructions.splice(+b.dataset.i, 1);
+        else if (a === 'addq') { const s = P.sections[+b.dataset.s]; s.items.push(s.mcq ? { q: '', opts: ['', '', '', ''] } : { q: '' }); }
+        else if (a === 'delq') { P.sections[+b.dataset.s].items.splice(+b.dataset.i, 1); }
+        else if (a === 'draft') { txSaveDraft(); showToast('Draft saved on this phone.'); return; }
+        else if (a === 'submit') {
+          const err = txValidate(P); if (err) { showToast(err, 'warn'); return; }
+          P.totalMarks = paperTotal(P); b.disabled = true; b.textContent = 'Submitting…';
+          const { error } = await sb.rpc('submit_saturday_test', { p_test_id: TX.test.id, p_paper: paperToText(P), p_paper_json: P });
+          b.disabled = false; b.textContent = 'Submit to Principal';
+          if (error) { showToast('Could not submit: ' + error.message, 'error'); return; }
+          try { localStorage.removeItem('sat_draft_' + TX.test.id); } catch (e2) { }
+          txClose('tx-set'); showToast('Paper submitted to the Principal.'); await syncTeacherPortalData(); return;
+        } else return;
+        txSaveDraft(); renderSetter();
       });
 
-      function printTestPaper(t) {
+      // ---------------- PDF: paper ----------------
+      function txBuildPages(t, student) {
+        const P = txPaperObj(t), roll = student ? student.roll_no : '-';
+        const qr = txQrFor(t, roll), o = { qr, paperId: txPid(t), student: student ? { name: student.full_name, roll: student.roll_no } : null };
+        if (P) { P.date = t.test_date || P.date; return paperPages(P, o); }
+        return textPaperPages(t, schoolRow?.name, t.question_paper || '', o);
+      }
+      function txPrintDialog(t) {
         if (!t.principal_approved) { showToast('Printing is allowed only after Principal approval.', 'warn'); return; }
-        const area = document.getElementById('print-area');
-        area.innerHTML = `
-          <h2 style="margin:0 0 4px">Saturday Test · ${escapeHtml(t.subject)}</h2>
-          <div style="margin-bottom:10px;font-size:13px">Class ${escapeHtml(String(t.class_name).replace(/^class\s*/i, ''))} - ${escapeHtml(t.section)} &nbsp;|&nbsp; Date: ${escapeHtml(t.test_date || '')} &nbsp;|&nbsp; Max Marks: ${escapeHtml(t.max_marks || '')}</div>
-          <div style="margin-bottom:10px;font-size:13px">Name: ____________________________ &nbsp; Roll No: ________</div>
-          <div style="white-space:pre-line;font-size:14px;line-height:1.7">${escapeHtml(t.question_paper || '')}</div>`;
-        window.print();
+        if (!txIsReal(t)) { showToast('This test has no paper yet.', 'warn'); return; }
+        txDialog(`<div class="modal-head"><h2 class="modal-title">Paper PDF</h2><button type="button" class="btn small" onclick="txDlgClose()">✕</button></div>
+          <label style="display:flex;gap:8px;font-size:13px"><input type="radio" name="txm" value="blank" checked> Blank copy (one paper, to photocopy)</label>
+          <label style="display:flex;gap:8px;font-size:13px"><input type="radio" name="txm" value="stu"> One copy per student (${activeStudents.length}) — name, roll no. and personal QR filled</label>
+          <div class="stu-meta" id="txp-st"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" onclick="txDlgClose()">Cancel</button><button id="txp-ok" type="button" class="btn primary">Create PDF</button></div>`);
+        $x('txp-ok').onclick = async () => {
+          const mode = document.querySelector('input[name="txm"]:checked').value, st = $x('txp-st');
+          $x('txp-ok').disabled = true;
+          try {
+            await txTick();
+            let blob;
+            if (mode === 'blank') blob = canvasesToPdf(txBuildPages(t, null), 0.9);
+            else {
+              if (!activeStudents.length) throw new Error('No students in your class.');
+              const all = [];
+              for (let i = 0; i < activeStudents.length; i++) {
+                st.textContent = `Creating ${i + 1} of ${activeStudents.length}…`; await txTick();
+                txBuildPages(t, activeStudents[i]).forEach(c => all.push(toJpeg(c, 0.75)));
+              }
+              blob = canvasesToPdf(all);
+            }
+            txPdfResult(blob, txFile(t, mode === 'blank' ? 'Paper' : 'Papers-per-student') + '.pdf',
+              `Saturday Test paper — ${t.subject}, Class ${t.class_name}-${t.section}, ${t.test_date || ''} (${schoolRow?.name || ''})`);
+          } catch (err) { $x('txp-ok').disabled = false; st.textContent = ''; showToast('Could not create PDF: ' + err.message, 'error'); }
+        };
+      }
+      function txPdfResult(blob, name, caption, extraHtml = '', afterBind) {
+        const url = URL.createObjectURL(blob), phone = txPhone(), file = new File([blob], name, { type: 'application/pdf' });
+        const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+        txDialog(`<div class="modal-head"><h2 class="modal-title">PDF ready</h2><button type="button" class="btn small" onclick="txDlgClose()">✕</button></div>
+          <div class="stu-meta">${escapeHtml(name)} · ${(blob.size / 1024 / 1024).toFixed(1)} MB</div>
+          <a class="btn primary" href="${url}" target="_blank" rel="noopener">👁 Open / Print</a>
+          ${canShare ? '<button id="txr-share" type="button" class="btn primary">📤 Share (choose WhatsApp → Principal)</button>' : ''}
+          <a class="btn" href="${url}" download="${escapeHtml(name)}">⬇ Download</a>
+          ${phone ? '' : '<div class="field"><label>Principal WhatsApp number (10 digits)</label><input id="txr-ph" inputmode="numeric" maxlength="10" placeholder="9876543210"></div>'}
+          <a id="txr-wa" class="btn" href="https://wa.me/${phone}?text=${encodeURIComponent(caption)}" target="_blank" rel="noopener">💬 Open Principal's WhatsApp chat</a>
+          <div class="stu-meta">In WhatsApp tap 📎 → Document and pick this PDF (it is in Downloads). “Share” sends the file directly.</div>${extraHtml}`);
+        const sh = $x('txr-share'); if (sh) sh.onclick = async () => { try { await navigator.share({ files: [file], title: name, text: caption }); } catch (e) { } };
+        const ph = $x('txr-ph');
+        if (ph) ph.oninput = () => { const d = ph.value.replace(/\D/g, '').slice(0, 10); ph.value = d; if (d.length === 10) { try { localStorage.setItem('sat_pr_phone', d); } catch (e) { } $x('txr-wa').href = `https://wa.me/91${d}?text=${encodeURIComponent(caption)}`; } };
+        if (afterBind) afterBind();
+      }
+
+      // ---------------- Valuation ----------------
+      const txCut = () => { try { return Math.min(100, Math.max(1, Number(localStorage.getItem('sat_cutoff')) || 50)); } catch (e) { return 50; } };
+      async function openValuation(t) {
+        if (!t.principal_approved) { showToast('Valuation is possible only for an approved paper.', 'warn'); return; }
+        if (!(txTotal(t) > 0)) { showToast('Total marks are not set for this test.', 'warn'); return; }
+        TX.V = { t, results: {}, cur: null, edit: false, tag: 'Good', manual: false, stream: null, timer: null, lastRaw: '', lastAt: 0, sentOpen: false };
+        txOv('tx-val', '<div class="tx-body"><div class="empty-box">Loading…</div></div>');
+        await txLoadResults(); renderVal();
+      }
+      async function txLoadResults() {
+        const V = TX.V, { data, error } = await sb.from('saturday_results').select('*').eq('test_id', V.t.id);
+        if (error) { showToast('Could not load results: ' + error.message, 'error'); return; }
+        V.results = {}; (data || []).forEach(r => { V.results[r.student_id] = r; });
+      }
+      function txStopScan() { const V = TX.V; if (!V) return; if (V.timer) clearTimeout(V.timer); V.timer = null; if (V.stream) V.stream.getTracks().forEach(tr => tr.stop()); V.stream = null; }
+      function txMarkErr(v, total) {
+        if (v === '' || v == null) return 'Enter the marks obtained.';
+        const n = Number(v); if (!isFinite(n)) return 'Enter a valid number.';
+        if (n < 0) return 'Marks cannot be negative.';
+        if (n > total) return `Marks cannot be more than ${fmtMark(total)}.`;
+        if (Math.round(n * 100) !== n * 100) return 'Use at most 2 decimals.';
+        return '';
+      }
+      const txTagFor = pct => (pct >= txCut() ? 'Good' : 'Bad');
+      function renderVal() {
+        const V = TX.V; if (!V) return; const t = V.t, total = txTotal(t), st = activeStudents;
+        const done = st.filter(s => V.results[s.id]), notDone = st.filter(s => !V.results[s.id]);
+        const active = done.filter(s => !V.results[s.id].sent_at), sent = done.filter(s => V.results[s.id].sent_at);
+        let cur = '';
+        if (V.cur) {
+          const s = V.cur, r = V.results[s.id];
+          const head = `<div class="tx-card"><h3>Confirm student</h3><div class="stu-name">${escapeHtml(s.full_name)}</div>
+            <div class="stu-meta">Roll No. ${escapeHtml(s.roll_no)} · ${escapeHtml(t.subject)} · Total ${fmtMark(total)}</div>
+            <button type="button" class="btn small" data-val="rescan">Wrong student – scan again</button></div>`;
+          if (r && !V.edit) cur = head + `<div class="tx-card" style="background:#fbefd5"><h3>Already marked</h3><div style="font-size:14px"><b>${fmtMark(r.marks_obtained)}</b> / ${fmtMark(r.max_marks)} · ${Math.round(r.percentage * 10) / 10}% · ${escapeHtml(r.tag)}</div>
+            <div class="tx-row"><button type="button" class="btn primary" data-val="editm">Edit Marks</button><button type="button" class="btn" data-val="keep">Keep Existing</button></div></div>`;
+          else cur = head + `<div class="tx-card"><h3>Marks</h3>
+            <div class="tx-grid"><div class="field"><label>Total marks (locked)</label><input value="${fmtMark(total)}" readonly></div>
+            <div class="field"><label>Marks obtained *</label><input id="val-m" type="number" inputmode="decimal" step="0.5" value="${r ? r.marks_obtained : ''}" placeholder="0"></div></div>
+            <div class="tx-err" id="val-err"></div>
+            <div class="tx-row"><span class="stu-meta" id="val-pct"></span><span style="flex:1"></span><button type="button" class="btn small" data-val="tag" data-v="Good" id="val-g">Good</button><button type="button" class="btn small" data-val="tag" data-v="Bad" id="val-b">Bad</button></div>
+            <button type="button" class="btn primary" data-val="done">✔ Done</button></div>`;
+        }
+        const row = s => { const r = V.results[s.id];
+          return `<tr><td>${escapeHtml(s.roll_no)}</td><td>${escapeHtml(s.full_name)}</td><td>${fmtMark(r.marks_obtained)}/${fmtMark(r.max_marks)}</td><td>${Math.round(r.percentage * 10) / 10}%</td><td><span class="tx-tag ${r.tag === 'Good' ? 'good' : 'bad'}">${escapeHtml(r.tag)}</span></td>
+          <td style="white-space:nowrap"><button type="button" class="btn small" data-val="open" data-id="${escapeHtml(s.id)}">Edit</button> ${s.parent_phone ? `<button type="button" class="btn small" data-val="wa" data-id="${escapeHtml(s.id)}">WhatsApp</button>` : ''}</td></tr>`; };
+        const tbl = list => `<div style="overflow-x:auto"><table class="tx-table" style="min-width:430px"><tr><th>Roll</th><th>Student</th><th>Marks</th><th>%</th><th>Status</th><th></th></tr>${list.map(row).join('')}</table></div>`;
+        txOv('tx-val', `<div class="tx-bar"><h2>Valuation · ${escapeHtml(t.subject)} · ${escapeHtml(t.class_name)} - ${escapeHtml(t.section)}</h2><button type="button" class="btn small" data-val="close">✕ Close</button></div>
+          <div class="tx-body">
+          <div class="tx-kpis"><div class="tx-kpi"><b>${st.length}</b><span>Total</span></div><div class="tx-kpi"><b>${done.length}</b><span>Done</span></div><div class="tx-kpi"><b>${notDone.length}</b><span>Not done</span></div><div class="tx-kpi"><b>${sent.length}</b><span>Sent</span></div></div>
+          <div class="tx-card"><h3>Find student</h3>
+            <video id="val-video" class="tx-video" playsinline muted hidden></video>
+            <div class="tx-row"><button type="button" class="btn primary" data-val="scan">📷 Scan paper QR</button><button type="button" class="btn" data-val="stopscan">Stop camera</button></div>
+            <div class="tx-row"><input id="val-roll" inputmode="numeric" placeholder="or type Roll No."><button type="button" class="btn" data-val="roll">Open</button></div>
+            <div class="tx-row"><span class="stu-meta" style="flex:1">Good if percentage is at least</span><input id="val-cut" type="number" min="1" max="100" value="${txCut()}" style="width:80px"><span class="stu-meta">%</span></div></div>
+          ${cur}
+          <div class="tx-card"><h3>Done — ready to send (${active.length})</h3>${active.length ? tbl(active) : '<div class="stu-meta">Nothing waiting. Mark students to see them here.</div>'}
+            <button type="button" class="btn primary" data-val="send" ${active.length ? '' : 'disabled'}>📤 Send report PDF (${active.length})</button></div>
+          <div class="tx-card"><h3>Not done (${notDone.length})</h3>${notDone.length ? notDone.map(s => `<div class="tx-row"><span style="flex:1;font-size:13px">${escapeHtml(s.roll_no)}. ${escapeHtml(s.full_name)}</span><button type="button" class="btn small" data-val="open" data-id="${escapeHtml(s.id)}">Enter marks</button></div>`).join('') : '<div class="stu-meta">Everyone is marked. 🎉</div>'}</div>
+          ${sent.length ? `<details class="tx-card"><summary style="font-weight:800;font-size:13px">Already sent (${sent.length})</summary>${tbl(sent)}</details>` : ''}
+          </div>`);
+        const vid = $x('val-video'); if (vid && V.stream) { vid.hidden = false; vid.srcObject = V.stream; vid.play().catch(() => { }); }
+        txValUpdate();
+      }
+      function txValUpdate() {
+        const V = TX.V, m = $x('val-m'); if (!m) return;
+        const total = txTotal(V.t), err = txMarkErr(m.value, total);
+        $x('val-err').textContent = m.value === '' ? '' : err;
+        const pct = !err && m.value !== '' ? Math.round(Number(m.value) / total * 1000) / 10 : null;
+        $x('val-pct').textContent = pct == null ? 'Percentage: —' : `Percentage: ${pct}%`;
+        if (pct != null && !V.manual) V.tag = txTagFor(pct);
+        $x('val-g').classList.toggle('primary', V.tag === 'Good'); $x('val-b').classList.toggle('primary', V.tag === 'Bad');
+      }
+      function txSelect(s) {
+        const V = TX.V; V.cur = s; V.edit = false; V.manual = false;
+        const r = V.results[s.id]; V.tag = r ? r.tag : 'Good'; renderVal();
+        const m = $x('val-m'); if (m) m.focus();
+      }
+      function txByRoll(roll) {
+        const s = activeStudents.find(x => String(x.roll_no) === String(roll).trim());
+        if (!s) { showToast(`No student with roll number ${roll} in this class.`, 'warn'); return; }
+        txSelect(s);
+      }
+      function txHandleScan(raw) {
+        const V = TX.V, now = Date.now(); if (raw === V.lastRaw && now - V.lastAt < 3000) return; V.lastRaw = raw; V.lastAt = now;
+        const p = String(raw).split('|');
+        if (p[0] !== 'S1') return showToast('This is not a Saturday test QR code.', 'warn');
+        if (p[1] !== V.t.id) return showToast('This paper belongs to a different test.', 'warn');
+        if (p[2] === '-') return showToast('This is a blank copy. Type the roll number instead.', 'warn');
+        txByRoll(p[2]);
+      }
+      async function txStartScan() {
+        const V = TX.V;
+        if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) { showToast('Camera scan is not supported on this phone. Type the roll number instead.', 'warn'); return; }
+        try {
+          V.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          const vid = $x('val-video'); vid.hidden = false; vid.srcObject = V.stream; await vid.play();
+          const det = new BarcodeDetector({ formats: ['qr_code'] });
+          const loop = async () => {
+            if (!TX.V || !V.stream) return;
+            if (!V.cur) { try { const c = await det.detect($x('val-video')); if (c[0]) txHandleScan(c[0].rawValue); } catch (e) { } }
+            V.timer = setTimeout(loop, 350);
+          };
+          loop();
+        } catch (e) { showToast('Could not open the camera. Allow camera permission or type the roll number.', 'warn'); }
+      }
+      document.addEventListener('input', e => {
+        if (e.target.id === 'val-m') { TX.V.manual = false; txValUpdate(); }
+        if (e.target.id === 'val-cut') { const n = Number(e.target.value); if (n >= 1 && n <= 100) { try { localStorage.setItem('sat_cutoff', String(n)); } catch (x) { } txValUpdate(); } }
+      });
+      document.addEventListener('click', async e => {
+        const b = e.target.closest('[data-val]'); if (!b || !TX.V) return;
+        const V = TX.V, a = b.dataset.val, total = txTotal(V.t);
+        if (a === 'close') { txStopScan(); txClose('tx-val'); TX.V = null; return; }
+        if (a === 'scan') return txStartScan();
+        if (a === 'stopscan') { txStopScan(); const v = $x('val-video'); if (v) v.hidden = true; return; }
+        if (a === 'roll') { const r = $x('val-roll').value; if (!r.trim()) return showToast('Type a roll number.', 'warn'); return txByRoll(r); }
+        if (a === 'open') { const s = activeStudents.find(x => String(x.id) === b.dataset.id); if (s) { txSelect(s); if (V.results[s.id]) { V.edit = true; renderVal(); } } return; }
+        if (a === 'rescan') { V.cur = null; V.lastRaw = ''; return renderVal(); }
+        if (a === 'keep') { V.cur = null; V.lastRaw = ''; return renderVal(); }
+        if (a === 'editm') { V.edit = true; return renderVal(); }
+        if (a === 'tag') { V.tag = b.dataset.v; V.manual = true; return txValUpdate(); }
+        if (a === 'wa') {
+          const s = activeStudents.find(x => String(x.id) === b.dataset.id), r = V.results[s.id]; let ph = String(s.parent_phone || '').replace(/\D/g, ''); if (ph.length === 10) ph = '91' + ph;
+          const msg = `Dear Parent, ${s.full_name} (Roll ${s.roll_no}) scored ${fmtMark(r.marks_obtained)}/${fmtMark(r.max_marks)} (${Math.round(r.percentage * 10) / 10}%) in the ${V.t.subject} Saturday Test dated ${V.t.test_date || ''}. Result: ${r.tag}. — ${schoolRow?.name || 'School'}`;
+          window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, '_blank'); return;
+        }
+        if (a === 'done') {
+          const m = $x('val-m'), err = txMarkErr(m.value, total); if (err) { $x('val-err').textContent = err; return; }
+          b.disabled = true; const n = Number(m.value);
+          const { error } = await sb.rpc('save_saturday_result', { p_test_id: V.t.id, p_student_id: V.cur.id, p_marks: n, p_tag: V.tag });
+          if (error) { b.disabled = false; $x('val-err').textContent = error.message; return; }
+          await txLoadResults(); showToast(`${V.cur.full_name}: marks saved.`); V.cur = null; V.lastRaw = ''; return renderVal();
+        }
+        if (a === 'send') return txSend();
+      });
+      async function txSend() {
+        const V = TX.V, t = V.t, st = activeStudents;
+        const pend = st.filter(s => V.results[s.id] && !V.results[s.id].sent_at), notDone = st.filter(s => !V.results[s.id]);
+        if (!pend.length) return showToast('No completed students to send.', 'warn');
+        try {
+          const rep = { school: schoolRow?.name || '', className: t.class_name, section: t.section, subject: t.subject, date: t.test_date || '', paperName: `${t.subject} Saturday Test`, total: txTotal(t),
+            rows: pend.map(s => { const r = V.results[s.id]; return { roll: s.roll_no, name: s.full_name, obtained: r.marks_obtained, pct: Number(r.percentage), tag: r.tag }; }) };
+          const blob = canvasesToPdf(reportPages(rep), 0.9);
+          const { error } = await sb.rpc('mark_results_sent', { p_test_id: t.id, p_student_ids: pend.map(s => s.id) });
+          if (error) throw error;
+          await txLoadResults(); renderVal();
+          const warn = notDone.length ? `<div class="tx-card" style="background:#fbefd5"><h3>${notDone.length} student(s) still Not Done</h3>${notDone.map(s => `<div class="tx-row"><span style="flex:1;font-size:13px">${escapeHtml(s.roll_no)}. ${escapeHtml(s.full_name)}</span><button type="button" class="btn small" data-nd="${escapeHtml(s.id)}">Enter marks</button></div>`).join('')}<div class="stu-meta">They stay on your screen. Finish them and press Send again.</div></div>` : '';
+          txPdfResult(blob, txFile(t, 'Valuation-Report') + '.pdf', `Saturday Test valuation — ${t.subject}, Class ${t.class_name}-${t.section}, ${t.test_date || ''} (${schoolRow?.name || ''})`, warn, () => {
+            document.querySelectorAll('[data-nd]').forEach(x => x.onclick = () => { txDlgClose(); const s = activeStudents.find(y => String(y.id) === x.dataset.nd); if (s) txSelect(s); });
+          });
+        } catch (err) { showToast('Could not send: ' + (err.message || err), 'error'); }
       }
 
       // =====================================================================
