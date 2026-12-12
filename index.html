@@ -2374,7 +2374,7 @@
         let P = txPaperObj(t);
         if (!ro) { try { const d = localStorage.getItem('sat_draft_' + t.id); if (d) P = JSON.parse(d); } catch (e) { } }
         if (!P && ro && txIsReal(t)) { TX.P = null; return renderSetter(); }
-        if (!P) P = defaultPaper(t, schoolRow?.name);
+        if (!P) { P = defaultPaper(t, schoolRow?.name); P.sections = P.sections.filter(x => x.key === 'A' || x.key === 'B'); }
         P.className = t.class_name; P.section = t.section; P.date = t.test_date || P.date; P.subject = t.subject;
         TX.P = P; renderSetter();
       }
@@ -2394,15 +2394,16 @@
             <div class="stu-meta">Total marks: <b id="tx-total">${fmtMark(paperTotal(P))}</b> · Date: ${escapeHtml(P.date || '')}</div></div>
             <div class="tx-card"><h3>General instructions</h3>${P.instructions.map((x, i) => `<div class="tx-row tx-ins"><input data-ins="${i}" value="${escapeHtml(x)}" ${dis}>${ro ? '' : `<button type="button" class="btn small" data-set="delins" data-i="${i}">✕</button>`}</div>`).join('')}
             ${ro ? '' : '<button type="button" class="btn small" data-set="addins">＋ Add instruction</button>'}</div>
-            ${P.sections.map((s, si) => `<div class="tx-card"><h3>Section ${s.key} — ${escapeHtml(s.title)}</h3>
+            ${P.sections.map((s, si) => `<div class="tx-card"><div class="tx-row"><h3 style="flex:1;margin:0">Section ${s.key} — ${escapeHtml(s.title)}</h3>${ro ? '' : `<button type="button" class="btn small" data-set="delsec" data-s="${si}">✕ Remove section</button>`}</div>
               <div class="tx-row"><div class="field" style="width:130px"><label>Marks each</label><input type="number" min="0" step="0.5" data-sm="${si}" value="${s.marks}" ${dis}></div><div class="stu-meta">${s.items.length} × ${fmtMark(s.marks)} = <b>${fmtMark(s.items.length * (Number(s.marks) || 0))}</b></div></div>
               ${s.items.map((it, qi) => `<div class="tx-q"><div class="tx-row"><b style="font-size:12px">Q${qi + 1}</b><span style="flex:1"></span>${ro ? '' : `<button type="button" class="btn small" data-set="delq" data-s="${si}" data-i="${qi}">Remove</button>`}</div>
                 <textarea data-s="${si}" data-i="${qi}" data-f="q" placeholder="Type the question" ${dis}>${escapeHtml(it.q)}</textarea>
                 ${s.mcq ? `<div class="tx-grid">${['a', 'b', 'c', 'd'].map((l, oi) => `<input data-s="${si}" data-i="${qi}" data-o="${oi}" value="${escapeHtml(it.opts[oi] || '')}" placeholder="Option (${l})" ${dis}>`).join('')}</div>` : ''}</div>`).join('')}
-              ${ro ? '' : `<button type="button" class="btn small" data-set="addq" data-s="${si}">＋ Add Question</button>`}</div>`).join('')}`;
+              ${ro ? '' : `<button type="button" class="btn small" data-set="addq" data-s="${si}">＋ Add Question</button>`}</div>`).join('')}
+            ${(() => { if (ro) return ''; const have = P.sections.map(x => x.key), miss = defaultPaper(t, '').sections.filter(x => !have.includes(x.key)); return miss.length ? `<div class="tx-card"><h3>Add a section</h3><div class="tx-row" style="flex-wrap:wrap">${miss.map(x => `<button type="button" class="btn small" data-set="addsec" data-k="${x.key}">＋ Section ${x.key} — ${escapeHtml(x.title)}</button>`).join('')}</div></div>` : ''; })()}`;
         }
-        const tabs = P ? `<div class="tx-tabs"><button type="button" class="btn small ${TX.tab === 'edit' ? 'on' : ''}" data-set="tab" data-v="edit">Edit</button><button type="button" class="btn small ${TX.tab === 'preview' ? 'on' : ''}" data-set="tab" data-v="preview">A4 Preview</button></div>` : '';
-        const foot = ro || !P ? '' : `<div class="tx-foot"><button type="button" class="btn" data-set="draft">Save Draft</button><button type="button" class="btn primary" data-set="submit">Submit to Principal</button></div>`;
+        const tabs = P && ro ? `<div class="tx-tabs"><button type="button" class="btn small ${TX.tab === 'edit' ? 'on' : ''}" data-set="tab" data-v="edit">Edit</button><button type="button" class="btn small ${TX.tab === 'preview' ? 'on' : ''}" data-set="tab" data-v="preview">A4 Preview</button></div>` : '';
+        const foot = ro || !P ? '' : `<div class="tx-foot"><button type="button" class="btn" data-set="tab" data-v="${TX.tab === 'preview' ? 'edit' : 'preview'}">${TX.tab === 'preview' ? 'Back to Edit' : 'A4 Preview'}</button><button type="button" class="btn" data-set="draft">Save Draft</button><button type="button" class="btn primary" data-set="submit">Submit to Principal</button></div>`;
         const el = txOv('tx-set', `<div class="tx-bar"><h2>${escapeHtml(t.subject)} · ${escapeHtml(t.class_name)} - ${escapeHtml(t.section)}</h2><button type="button" class="btn small" data-set="close">✕ Close</button></div>
           <div class="tx-body">${tabs}${ro ? '<div class="stu-meta">Submitted to the Principal. You can print it after approval.</div>' : '<div class="stu-meta">Write every question yourself. Nothing is generated automatically.</div>'}${body}</div>${foot}`);
         el.scrollTop = keepY;
@@ -2429,6 +2430,7 @@
         if (!String(P.schoolName).trim()) return 'School name is empty.';
         if (!String(P.examTitle).trim()) return 'Exam title is empty.';
         if (!String(P.time).trim()) return 'Time is empty.';
+        if (!P.sections.length) return 'Add at least one section.';
         for (const s of P.sections) {
           if (!(Number(s.marks) > 0)) return `Section ${s.key}: marks must be more than 0.`;
           if (!s.items.length) return `Section ${s.key} has no question. Add one or set marks.`;
@@ -2450,6 +2452,16 @@
         if (a === 'addins') P.instructions.push('');
         else if (a === 'delins') P.instructions.splice(+b.dataset.i, 1);
         else if (a === 'addq') { const s = P.sections[+b.dataset.s]; s.items.push(s.mcq ? { q: '', opts: ['', '', '', ''] } : { q: '' }); }
+        else if (a === 'delsec') {
+          if (P.sections.length <= 1) { showToast('At least one section is needed.', 'warn'); return; }
+          const sec = P.sections[+b.dataset.s];
+          if (sec.items.some(x => String(x.q).trim()) && !confirm(`Remove Section ${sec.key}? Its questions will be lost.`)) return;
+          P.sections.splice(+b.dataset.s, 1);
+        }
+        else if (a === 'addsec') {
+          const tpl = defaultPaper(TX.test, '').sections.find(x => x.key === b.dataset.k);
+          if (tpl && !P.sections.some(x => x.key === tpl.key)) { P.sections.push(tpl); P.sections.sort((x, y) => x.key.localeCompare(y.key)); }
+        }
         else if (a === 'delq') { P.sections[+b.dataset.s].items.splice(+b.dataset.i, 1); }
         else if (a === 'draft') { txSaveDraft(); showToast('Draft saved on this phone.'); return; }
         else if (a === 'submit') {
