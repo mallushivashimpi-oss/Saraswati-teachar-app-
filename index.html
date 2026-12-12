@@ -239,7 +239,7 @@
     .quick-item { display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: transparent; color: #6b625c; font-size: 11px; font-weight: 600; padding: 0; }
 
     .quick-item .q-ic {
-      width: 62px; height: 62px; border-radius: 20px; background: var(--card); color: var(--accent2);
+      position: relative; width: 62px; height: 62px; border-radius: 20px; background: var(--card); color: var(--accent2);
       display: grid; place-items: center; box-shadow: var(--raise-sm);
     }
 
@@ -336,7 +336,7 @@
     }
 
     .tab-btn {
-      border: 0; background: transparent; color: #958d87; border-radius: 20px; padding: 8px 4px; min-height: 54px;
+      position: relative; border: 0; background: transparent; color: #958d87; border-radius: 20px; padding: 8px 4px; min-height: 54px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       font-size: 10px; font-weight: 700;
     }
@@ -351,6 +351,18 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, .25); display: flex; flex-direction: column; gap: 12px;
     }
 
+    /* ---------- REPLACEMENT / COVERAGE ---------- */
+    .dot-badge { position: absolute; top: 2px; right: 50%; margin-right: -22px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--card); }
+    .dot-badge[hidden] { display: none; }
+    .q-ic .dot-badge { top: -4px; right: -4px; margin: 0; }
+    .cover-switch { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .cover-switch[hidden], .cover-banner[hidden] { display: none; }
+    .cs-btn { border: 0; border-radius: 999px; padding: 5px 11px; font-size: 10px; font-weight: 700; background: var(--card); color: #6b625c; box-shadow: var(--raise-sm); text-align: left; max-width: 100%; }
+    .cs-btn.on { background: linear-gradient(145deg, #ff9a3d, #e8660c); color: #fff; box-shadow: var(--inset); }
+    .cs-btn:disabled { opacity: .5; }
+    .cover-banner { margin-top: 8px; border-radius: 14px; padding: 9px 12px; font-size: 11px; line-height: 1.5; background: #fbefd5; color: #7a5410; font-weight: 600; }
+    .repl-card { border-radius: 18px; padding: 13px 15px; background: var(--card); box-shadow: var(--raise-sm); display: flex; flex-direction: column; gap: 8px; }
+    .repl-flag { border: 2px solid #e9b4b1; }
     /* ---------- SATURDAY TESTS MODULE ---------- */
     .tx-ov { position: fixed; inset: 0; z-index: 70; background: var(--canvas); overflow: auto; display: flex; flex-direction: column; }
     .tx-ov[hidden], #tx-dlg[hidden] { display: none; }
@@ -473,6 +485,7 @@
               <div class="teacher-meta-line">
                 <span id="teacher-class-pill" class="class-pill">Class —</span>
               </div>
+              <div id="cover-switch" class="cover-switch" hidden></div>
             </div>
           </div>
 
@@ -490,6 +503,7 @@
           <div id="greeting-line" class="greet-line">Good morning,</div>
           <h2 id="teacher-name-display" class="greet-name">Teacher</h2>
           <p id="greeting-sub" class="greet-sub">Your class is waiting.</p>
+          <div id="cover-banner" class="cover-banner" hidden></div>
         </div>
 
         <div class="ist-strip">
@@ -523,7 +537,7 @@
               <span class="q-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>All Present
             </button>
             <button type="button" class="quick-item" data-quick="leave">
-              <span class="q-ic"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Leave
+              <span class="q-ic"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="leave-quick-badge" class="dot-badge" hidden></span></span>Leave
             </button>
             <button type="button" class="quick-item" data-quick="academics">
               <span class="q-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></span>Syllabus
@@ -598,6 +612,14 @@
 
       <!-- TAB 2: LEAVE & REPLACEMENT -->
       <section id="tab-leave" class="tab-panel" style="display:none;flex-direction:column;gap:14px">
+        <div id="incoming-repl-panel" class="panel" hidden>
+          <div class="panel-head"><div>
+            <h2 class="panel-title">Incoming Replacement Requests</h2>
+            <p class="panel-sub">Colleagues who asked you to cover their class. Accepting starts coverage at once.</p>
+          </div></div>
+          <div id="incoming-repl-list" class="item-stack"></div>
+        </div>
+
         <form id="leave-request-form" class="panel" novalidate>
           <div class="panel-head">
             <div>
@@ -743,6 +765,7 @@
         <button type="button" class="tab-btn" data-tab="leave">
           <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           <span>Leave</span>
+          <span id="leave-nav-badge" class="dot-badge" hidden></span>
         </button>
         <button type="button" class="tab-btn" data-tab="academics">
           <svg class="ic" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>
@@ -928,6 +951,12 @@
       let schoolRow = null;
       let assignedClassName = '';
       let assignedSection = '';
+      let ownClassName = '';
+      let ownSection = '';
+      let incomingRepl = [];      // pending + accepted requests addressed to me
+      let viewKey = 'own';        // 'own' or a leave id I am covering
+      let candidateList = null;   // colleagues with availability, null = not loaded
+      let replTimer = null;
       let activeStudents = [];
       let colleagueTeachers = [];
       let attendanceByStudent = {}; // student_id -> { id, status }
@@ -1117,6 +1146,9 @@
 
         assignedClassName = parsed.className;
         assignedSection = parsed.section;
+        ownClassName = parsed.className;
+        ownSection = parsed.section;
+        viewKey = 'own';
 
         document.getElementById('login-view').hidden = true;
         document.getElementById('portal-view').hidden = false;
@@ -1128,22 +1160,71 @@
         renderHeader();
         startClock();
         await syncTeacherPortalData();
+        loadCandidates();
       }
 
       function renderHeader() {
         const schoolName = schoolRow?.name || 'SARASWATI School';
         const schoolCode = schoolRow?.school_code ? ` (${schoolRow.school_code})` : '';
         const teacherName = teacherRow?.full_name || 'Teacher';
-        const classLabel = assignedClassName
-          ? `${assignedClassName}${assignedSection ? ' - ' + assignedSection : ''}`
-          : 'No Class Assigned';
+        const lbl = (c, sc) => c ? `${c}${sc ? ' - ' + sc : ''}` : 'No Class Assigned';
+        const classLabel = lbl(assignedClassName, assignedSection);
+        const cov = currentCover();
 
         document.getElementById('school-mark').textContent = (schoolName.trim()[0] || 'S').toUpperCase();
         document.getElementById('school-name-display').textContent = `${schoolName}${schoolCode}`;
         document.getElementById('teacher-name-display').textContent = teacherName;
-        document.getElementById('greeting-sub').textContent = assignedClassName ? `Your class ${classLabel} is waiting.` : 'No class assigned yet.';
+        document.getElementById('greeting-sub').textContent = cov
+          ? `Covering ${classLabel} for ${cov.requester_name || 'a colleague'}.`
+          : (assignedClassName ? `Your class ${classLabel} is waiting.` : 'No class assigned yet.');
         document.getElementById('teacher-class-pill').textContent = classLabel;
         document.getElementById('kpi-class-sub').textContent = classLabel;
+
+        // Class switcher (only when I have an accepted, unexpired coverage)
+        const sw = document.getElementById('cover-switch'), pill = document.getElementById('teacher-class-pill');
+        const covs = coverageList(), today = getISTNow().dateStr;
+        if (!covs.length) { sw.hidden = true; sw.innerHTML = ''; pill.hidden = false; }
+        else {
+          pill.hidden = true; sw.hidden = false;
+          sw.innerHTML = `<button type="button" class="cs-btn ${viewKey === 'own' ? 'on' : ''}" data-view="own">My Class · ${escapeHtml(lbl(ownClassName, ownSection))}</button>` +
+            covs.map(c => {
+              const live = c.from_date <= today;
+              return `<button type="button" class="cs-btn ${viewKey === c.leave_id ? 'on' : ''}" data-view="${escapeHtml(c.leave_id)}" ${live ? '' : 'disabled'}>Coverage: ${escapeHtml(lbl(c.class_name, c.section))} · ${escapeHtml(c.requester_name || '')}${live ? '' : ' (from ' + escapeHtml(c.from_date) + ')'}</button>`;
+            }).join('');
+        }
+        const bn = document.getElementById('cover-banner');
+        if (cov) {
+          bn.hidden = false;
+          bn.textContent = `Replacement class: you are acting for ${cov.requester_name || 'your colleague'} until ${cov.to_date}. ` +
+            (cov.includes_saturday ? 'Duty: daily class + Saturday Test.' : 'Duty: daily class only (no Saturday Test).');
+        } else { bn.hidden = true; bn.textContent = ''; }
+      }
+
+      // ---- Replacement coverage state ----
+      function coverageList() { return incomingRepl.filter(r => r.replacement_status === 'accepted'); }
+      function currentCover() { return viewKey === 'own' ? null : (coverageList().find(r => r.leave_id === viewKey) || null); }
+      function pendingReplCount() { return incomingRepl.filter(r => r.replacement_status === 'pending').length; }
+      function renderReplBadges() {
+        const n = pendingReplCount();
+        ['leave-nav-badge', 'leave-quick-badge'].forEach(id => { const el = document.getElementById(id); if (el) { el.hidden = n === 0; el.textContent = n > 9 ? '9+' : String(n); } });
+      }
+      /** Loads incoming requests and decides which class is being viewed. Returns true if the viewed class changed. */
+      async function loadCoverageState(quiet) {
+        const before = viewKey;
+        const { data, error } = await sb.rpc('my_incoming_replacements');
+        if (error) { incomingRepl = []; if (!quiet) console.warn('replacement lookup failed', error.message); }
+        else incomingRepl = data || [];
+        const today = getISTNow().dateStr;
+        incomingRepl = incomingRepl.filter(r => r.to_date >= today);
+        if (viewKey !== 'own') {
+          const c = currentCover();
+          if (!c || c.from_date > today) { viewKey = 'own'; if (!quiet) showToast('Coverage ended. Back to your own class.', 'warn'); }
+        }
+        const cov = currentCover();
+        assignedClassName = cov ? cov.class_name : ownClassName;
+        assignedSection = cov ? String(cov.section || '').toUpperCase() : ownSection;
+        renderReplBadges();
+        return before !== viewKey;
       }
 
       // =====================================================================
@@ -1156,6 +1237,8 @@
         document.getElementById('attendance-date-caption').textContent = `Morning Attendance Date (IST): ${ist.dateStr}`;
 
         try {
+          await loadCoverageState();
+          renderHeader();
           // 1. Fetch active students strictly in this teacher's school_id, class_name, and section
           let stuQuery = sb
             .from('students')
@@ -1445,11 +1528,11 @@
             actor_user_id: sessionUser.id,
             actor_role: 'teacher',
             actor_name: teacherRow.full_name || 'Teacher',
-            action: 'Submitted morning attendance',
+            action: currentCover() ? 'Submitted morning attendance (replacement coverage)' : 'Submitted morning attendance',
             target_table: 'student_attendance',
             target_id: `${assignedClassName}-${assignedSection}-${ist.dateStr}`,
-            new_value: { present: presentCount, absent: absentCount, late: lateCount },
-            reason: `${assignedClassName}-${assignedSection} on ${ist.dateStr}`
+            new_value: { present: presentCount, absent: absentCount, late: lateCount, acting_teacher_id: teacherRow.id, covering_for_teacher_id: currentCover()?.requester_id || null, leave_id: currentCover()?.leave_id || null },
+            reason: `${assignedClassName}-${assignedSection} on ${ist.dateStr}` + (currentCover() ? ` (covering ${currentCover().requester_name || 'colleague'})` : '')
           }]); } catch (_) {}
 
           showToast(`Attendance saved (${presentCount} Present, ${absentCount} Absent, ${lateCount} Late).`);
@@ -1524,6 +1607,7 @@
           showToast('Please select dates and enter a leave reason.', 'warn');
           return;
         }
+        if (toDate < fromDate) { showToast('To Date cannot be before From Date.', 'warn'); return; }
 
         const btn = document.getElementById('submit-leave-btn');
         btn.disabled = true;
@@ -1547,7 +1631,7 @@
           if (error) throw error;
 
           document.getElementById('leave-reason').value = '';
-          showToast('Leave request submitted to Principal.');
+          showToast(replacementId ? 'Leave sent to Principal. Your colleague has been asked to cover.' : 'Leave request submitted to Principal.');
           await syncTeacherPortalData();
         } catch (err) {
           showToast(`Leave submit failed: ${err.message}`, 'error');
@@ -1557,12 +1641,45 @@
         }
       });
 
-      function renderLeaveView() {
+      // ---- availability-aware colleague list ----
+      async function loadCandidates() {
+        const from = document.getElementById('leave-from-date').value, to = document.getElementById('leave-to-date').value || from;
+        if (!from || to < from) { candidateList = null; return renderReplacementSelect(); }
+        const { data, error } = await sb.rpc('replacement_candidates', { p_from: from, p_to: to });
+        candidateList = error ? null : (data || []);
+        renderReplacementSelect();
+      }
+      function renderReplacementSelect() {
         const selectEl = document.getElementById('replacement-teacher-select');
-        const currentSelected = selectEl.value;
-        selectEl.innerHTML = `<option value="">Select colleague (optional)</option>` + colleagueTeachers
-          .map(t => `<option value="${escapeHtml(t.id)}" ${t.id === currentSelected ? 'selected' : ''}>${escapeHtml(t.full_name)} (${escapeHtml(t.assigned_class || 'Faculty')})</option>`)
-          .join('');
+        const cur = selectEl.value;
+        const list = candidateList || colleagueTeachers.map(t => ({ id: t.id, full_name: t.full_name, assigned_class: t.assigned_class, available: true }));
+        selectEl.innerHTML = `<option value="">Select colleague (optional)</option>` + list.map(t =>
+          `<option value="${escapeHtml(t.id)}" ${t.available === false ? 'disabled' : ''} ${t.id === cur && t.available !== false ? 'selected' : ''}>${escapeHtml(t.full_name)} (${escapeHtml(t.assigned_class || 'Faculty')})${t.available === false ? ' — ' + escapeHtml(t.reason || 'Not available') : ''}</option>`).join('');
+      }
+      ['leave-from-date', 'leave-to-date'].forEach(id => document.getElementById(id).addEventListener('change', loadCandidates));
+
+      function renderIncomingRepl() {
+        const panel = document.getElementById('incoming-repl-panel'), host = document.getElementById('incoming-repl-list');
+        if (!incomingRepl.length) { panel.hidden = true; host.innerHTML = ''; return; }
+        panel.hidden = false;
+        const today = getISTNow().dateStr;
+        const lbl = r => `${r.class_name || ''}${r.section ? ' - ' + r.section : ''}`;
+        host.innerHTML = incomingRepl.map(r => {
+          const range = `${escapeHtml(r.from_date)}${r.to_date !== r.from_date ? ' → ' + escapeHtml(r.to_date) : ''}`;
+          const duty = r.includes_saturday ? 'Includes Saturday: daily class + Saturday Test duty.' : 'Weekdays only: daily class (attendance, academics), no Saturday Test.';
+          const head = `<div style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><div class="stu-name">${escapeHtml(r.requester_name || 'Teacher')} · ${escapeHtml(lbl(r))}</div>
+            <div class="stu-meta">${range} · ${escapeHtml(r.leave_type || 'Leave')}</div><div class="stu-meta">${escapeHtml(duty)}</div></div>`;
+          if (r.replacement_status === 'pending') return `<div class="repl-card">${head}<span class="badge warn">New</span></div>
+            <div style="display:flex;gap:8px"><button type="button" class="btn primary" style="flex:1" data-repl="accept" data-id="${escapeHtml(r.leave_id)}">Accept</button><button type="button" class="btn danger" style="flex:1" data-repl="reject" data-id="${escapeHtml(r.leave_id)}">Reject</button></div></div>`;
+          const live = r.from_date <= today;
+          return `<div class="repl-card">${head}<span class="badge ok">Accepted</span></div>
+            ${live ? `<button type="button" class="btn small" data-repl="switch" data-id="${escapeHtml(r.leave_id)}">${viewKey === r.leave_id ? 'Viewing this class' : 'Switch to this class'}</button>` : `<div class="stu-meta">Coverage starts on ${escapeHtml(r.from_date)}.</div>`}</div>`;
+        }).join('');
+      }
+
+      function renderLeaveView() {
+        renderReplacementSelect();
+        renderIncomingRepl();
 
         const container = document.getElementById('my-leaves-container');
         if (!leaveList.length) {
@@ -1574,20 +1691,71 @@
           const rawSt = String(lv.status || 'pending').toLowerCase();
           const badgeCls = rawSt === 'approved' ? 'ok' : rawSt === 'rejected' ? 'bad' : 'warn';
           const labelSt = rawSt === 'approved' ? 'Approved' : rawSt === 'rejected' ? 'Rejected' : 'Pending';
-          const repName = colleagueTeachers.find(c => c.id === lv.replacement_teacher_id)?.full_name;
-
+          const repName = lv.replacement_teacher_name || colleagueTeachers.find(c => c.id === lv.replacement_teacher_id)?.full_name;
+          const rs = lv.replacement_status;
+          const rsHtml = !lv.replacement_teacher_id ? '' : rs === 'accepted'
+            ? `<div class="stu-meta"><span class="badge ok">Accepted</span> ${escapeHtml(repName || 'Colleague')} will cover your class.</div>`
+            : rs === 'rejected'
+              ? `<div class="stu-meta"><span class="badge bad">Rejected</span> ${escapeHtml(repName || 'Colleague')} declined. Please pick another teacher.</div>`
+              : rs === 'pending' ? `<div class="stu-meta"><span class="badge warn">Waiting</span> for ${escapeHtml(repName || 'colleague')} to respond.</div>`
+              : `<div class="stu-meta">Replacement: <strong>${escapeHtml(repName || '')}</strong></div>`;
+          const canRepick = (rs === 'rejected' || rs === 'pending') && rawSt !== 'rejected' && String(lv.to_date || lv.leave_date) >= getISTNow().dateStr;
           return `
-            <div class="item-card">
-              <div style="min-width:0">
+            <div class="item-card ${rs === 'rejected' ? 'repl-flag' : ''}" style="flex-wrap:wrap">
+              <div style="min-width:0;flex:1">
                 <div class="stu-name">${escapeHtml(lv.leave_type || 'Leave')} · ${escapeHtml(lv.leave_date)}${lv.to_date && lv.to_date !== lv.leave_date ? ` → ${escapeHtml(lv.to_date)}` : ''}</div>
                 <div class="stu-meta">${escapeHtml(lv.reason || '')}</div>
-                ${repName ? `<div class="stu-meta">Replacement: <strong>${escapeHtml(repName)}</strong></div>` : ''}
+                ${rsHtml}
               </div>
               <span class="badge ${badgeCls}">${escapeHtml(labelSt)}</span>
+              ${canRepick ? `<div style="width:100%;display:flex;justify-content:flex-end"><button type="button" class="btn small ${rs === 'rejected' ? 'primary' : ''}" data-repl="repick" data-id="${escapeHtml(lv.id)}">${rs === 'rejected' ? 'Choose another teacher' : 'Change teacher'}</button></div>` : ''}
             </div>
           `;
         }).join('');
       }
+
+      // ---- Accept / Reject / Switch / Choose another ----
+      document.addEventListener('click', async e => {
+        const b = e.target.closest('[data-repl]'); if (!b) return;
+        const act = b.dataset.repl, id = b.dataset.id;
+        if (act === 'switch') { viewKey = id; await syncTeacherPortalData(); return; }
+        if (act === 'accept' || act === 'reject') {
+          document.querySelectorAll('[data-repl]').forEach(x => x.disabled = true);
+          const { error } = await sb.rpc('respond_replacement', { p_leave_id: id, p_accept: act === 'accept' });
+          if (error) { showToast(error.message, 'error'); await syncTeacherPortalData(); return; }
+          if (act === 'accept') {
+            await loadCoverageState(true);
+            const c = coverageList().find(r => r.leave_id === id);
+            if (c && c.from_date <= getISTNow().dateStr) viewKey = id;   // coverage is live today: open it at once
+            showToast(c && c.from_date > getISTNow().dateStr ? `Accepted. Coverage starts on ${c.from_date}.` : 'Accepted. You can now switch to the replacement class from the top bar.');
+          } else showToast('Request rejected. The teacher has been informed.');
+          await syncTeacherPortalData(); return;
+        }
+        if (act === 'repick') {
+          const lv = leaveList.find(x => String(x.id) === id); if (!lv) return;
+          const { data, error } = await sb.rpc('replacement_candidates', { p_from: lv.leave_date, p_to: lv.to_date || lv.leave_date });
+          if (error) { showToast(error.message, 'error'); return; }
+          txDialog(`<div class="modal-head"><h2 class="modal-title">Choose another teacher</h2><button type="button" class="btn small" onclick="txDlgClose()">✕</button></div>
+            <div class="stu-meta">${escapeHtml(lv.leave_date)}${lv.to_date && lv.to_date !== lv.leave_date ? ' → ' + escapeHtml(lv.to_date) : ''}</div>
+            <div class="field"><label>Replacement teacher</label><select id="rp-sel"><option value="">Select colleague</option>${(data || []).map(t => `<option value="${escapeHtml(t.id)}" ${t.available ? '' : 'disabled'}>${escapeHtml(t.full_name)} (${escapeHtml(t.assigned_class || 'Faculty')})${t.available ? '' : ' — ' + escapeHtml(t.reason || 'Not available')}</option>`).join('')}</select></div>
+            <div class="tx-err" id="rp-err"></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" onclick="txDlgClose()">Cancel</button><button id="rp-ok" type="button" class="btn primary">Send request</button></div>`);
+          document.getElementById('rp-ok').onclick = async () => {
+            const v = document.getElementById('rp-sel').value; if (!v) { document.getElementById('rp-err').textContent = 'Select a teacher.'; return; }
+            document.getElementById('rp-ok').disabled = true;
+            const r = await sb.rpc('set_replacement', { p_leave_id: id, p_teacher_id: v });
+            if (r.error) { document.getElementById('rp-ok').disabled = false; document.getElementById('rp-err').textContent = r.error.message; return; }
+            txDlgClose(); showToast('Request sent to the new teacher.'); await syncTeacherPortalData();
+          };
+        }
+      });
+      // Class switcher in the header
+      document.addEventListener('click', async e => {
+        const b = e.target.closest('[data-view]'); if (!b || b.disabled) return;
+        if (b.dataset.view === viewKey) return;
+        viewKey = b.dataset.view; await syncTeacherPortalData();
+        showToast(viewKey === 'own' ? 'Showing your own class.' : 'Showing the replacement class.');
+      });
 
       // =====================================================================
       // SYLLABUS PROGRESS & SATURDAY TESTS
@@ -2065,7 +2233,10 @@
       // =====================================================================
       const $x = id => document.getElementById(id);
       const TX = { P: null, test: null, ro: false, V: null, tab: 'edit' };
-      const txLive = () => testList.filter(t => !t.deleted_at);
+      const txLive = () => {
+        const cov = currentCover();
+        return testList.filter(t => !t.deleted_at && (!cov || (cov.includes_saturday && t.test_date >= cov.from_date && t.test_date <= cov.to_date)));
+      };
       const txIsReal = t => !!(t.question_paper && !/^Draft Saturday test generated/.test(t.question_paper));
       const txPid = t => String(t.id).replace(/-/g, '').slice(0, 8).toUpperCase();
       const txTotal = t => Number((t.paper_json && t.paper_json.totalMarks) || t.max_marks || 0);
@@ -2128,7 +2299,11 @@
       }
       function renderTestsTab() {
         const host = $x('tests-tab-host'); if (!host) return;
-        const today = getISTNow().dateStr, all = txLive();
+        const today = getISTNow().dateStr, all = txLive(), cov = currentCover();
+        if (cov && !cov.includes_saturday) {
+          host.innerHTML = `<div class="panel"><div class="panel-head"><div><h2 class="panel-title">Saturday Tests</h2></div></div><div class="empty-box">This replacement covers weekdays only. Saturday Test duty stays with ${escapeHtml(cov.requester_name || 'the class teacher')}.</div></div>`;
+          return;
+        }
         const upcoming = all.filter(t => !t.test_date || t.test_date >= today).sort((a, b) => String(a.test_date).localeCompare(String(b.test_date)));
         const past = all.filter(t => t.test_date && t.test_date < today);
         const dates = [...new Set(past.map(t => t.test_date))].sort().reverse();
@@ -2171,7 +2346,7 @@
           if (sub.length < 2) { $x('txn-err').textContent = 'Enter the subject.'; return; }
           if (!date) { $x('txn-err').textContent = 'Choose the date.'; return; }
           $x('txn-ok').disabled = true;
-          const { data, error } = await sb.rpc('create_saturday_test', { p_subject: sub, p_date: date, p_chapters: ch });
+          const { data, error } = await sb.rpc('create_saturday_test', { p_subject: sub, p_date: date, p_chapters: ch, p_class: assignedClassName, p_section: assignedSection });
           if (error) { $x('txn-ok').disabled = false; $x('txn-err').textContent = error.message; return; }
           txDlgClose(); await syncTeacherPortalData();
           const t = testList.find(x => String(x.id) === String(data));
@@ -2638,6 +2813,16 @@
         };
         tick();
         clockTimer = setInterval(tick, 1000);
+        // Poll for new replacement requests / expired coverage every 60 s (and when the app returns to the foreground)
+        if (replTimer) clearInterval(replTimer);
+        const poll = async () => {
+          if (!teacherRow || document.hidden) return;
+          const changed = await loadCoverageState(true);
+          renderHeader(); renderLeaveView();
+          if (changed) await syncTeacherPortalData();
+        };
+        replTimer = setInterval(poll, 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
       }
 
       document.getElementById('refresh-btn').addEventListener('click', async () => {
@@ -2648,6 +2833,8 @@
       document.getElementById('signout-btn').addEventListener('click', async () => {
         await sb.auth.signOut();
         if (clockTimer) clearInterval(clockTimer);
+        if (replTimer) clearInterval(replTimer);
+        incomingRepl = []; viewKey = 'own'; candidateList = null; renderReplBadges();
         sessionUser = null;
         teacherRow = null;
         schoolRow = null;
