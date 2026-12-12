@@ -615,7 +615,7 @@
         <div id="incoming-repl-panel" class="panel" hidden>
           <div class="panel-head"><div>
             <h2 class="panel-title">Incoming Replacement Requests</h2>
-            <p class="panel-sub">Colleagues who asked you to cover their class. Accepting starts coverage at once.</p>
+            <p class="panel-sub">The Principal has approved these leaves. Accepting starts coverage on the leave dates.</p>
           </div></div>
           <div id="incoming-repl-list" class="item-stack"></div>
         </div>
@@ -624,7 +624,7 @@
           <div class="panel-head">
             <div>
               <h2 class="panel-title">Submit Leave / Replacement Request</h2>
-              <p class="panel-sub">Notify your Principal and propose a colleague for class coverage.</p>
+              <p class="panel-sub">Your leave goes to the Principal first. Your proposed colleague is asked only after the Principal accepts. Later changes to the replacement are made by the Principal only.</p>
             </div>
           </div>
 
@@ -1696,10 +1696,10 @@
           const rsHtml = !lv.replacement_teacher_id ? '' : rs === 'accepted'
             ? `<div class="stu-meta"><span class="badge ok">Accepted</span> ${escapeHtml(repName || 'Colleague')} will cover your class.</div>`
             : rs === 'rejected'
-              ? `<div class="stu-meta"><span class="badge bad">Rejected</span> ${escapeHtml(repName || 'Colleague')} declined. Please pick another teacher.</div>`
-              : rs === 'pending' ? `<div class="stu-meta"><span class="badge warn">Waiting</span> for ${escapeHtml(repName || 'colleague')} to respond.</div>`
+              ? `<div class="stu-meta"><span class="badge bad">Rejected</span> Replacement ${escapeHtml(repName || 'colleague')} rejected${lv.replacement_reject_reason ? ' (Reason: ' + escapeHtml(lv.replacement_reject_reason) + ')' : ''}. Waiting for Principal to assign a new replacement.</div>`
+              : rs === 'pending' ? `<div class="stu-meta"><span class="badge warn">Waiting</span> Leave approved. Waiting for ${escapeHtml(repName || 'colleague')} to respond.</div>`
+              : rs === 'awaiting_principal' ? `<div class="stu-meta"><span class="badge warn">Proposed</span> ${escapeHtml(repName || 'Colleague')} will be asked after the Principal accepts your leave.</div>`
               : `<div class="stu-meta">Replacement: <strong>${escapeHtml(repName || '')}</strong></div>`;
-          const canRepick = (rs === 'rejected' || rs === 'pending') && rawSt !== 'rejected' && String(lv.to_date || lv.leave_date) >= getISTNow().dateStr;
           return `
             <div class="item-card ${rs === 'rejected' ? 'repl-flag' : ''}" style="flex-wrap:wrap">
               <div style="min-width:0;flex:1">
@@ -1708,7 +1708,6 @@
                 ${rsHtml}
               </div>
               <span class="badge ${badgeCls}">${escapeHtml(labelSt)}</span>
-              ${canRepick ? `<div style="width:100%;display:flex;justify-content:flex-end"><button type="button" class="btn small ${rs === 'rejected' ? 'primary' : ''}" data-repl="repick" data-id="${escapeHtml(lv.id)}">${rs === 'rejected' ? 'Choose another teacher' : 'Change teacher'}</button></div>` : ''}
             </div>
           `;
         }).join('');
@@ -1719,9 +1718,27 @@
         const b = e.target.closest('[data-repl]'); if (!b) return;
         const act = b.dataset.repl, id = b.dataset.id;
         if (act === 'switch') { viewKey = id; await syncTeacherPortalData(); return; }
-        if (act === 'accept' || act === 'reject') {
+        if (act === 'reject') {
+          const r = incomingRepl.find(x => x.leave_id === id); if (!r) return;
+          txDialog(`<div class="modal-head"><h2 class="modal-title">Reject replacement request</h2><button type="button" class="btn small" onclick="txDlgClose()">✕</button></div>
+            <div class="stu-meta">${escapeHtml(r.requester_name || 'Teacher')} · ${escapeHtml(r.class_name || '')}${r.section ? ' - ' + escapeHtml(r.section) : ''} · ${escapeHtml(r.from_date)}${r.to_date !== r.from_date ? ' → ' + escapeHtml(r.to_date) : ''}</div>
+            <div class="field"><label>Reason for rejecting *</label><textarea id="rj-reason" maxlength="300" placeholder="Write why you cannot cover this class"></textarea></div>
+            <div class="stu-meta">The reason goes to the Principal and the requesting teacher. Only the Principal can assign a new replacement.</div>
+            <div class="tx-err" id="rj-err"></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" onclick="txDlgClose()">Cancel</button><button id="rj-ok" type="button" class="btn primary">Submit rejection</button></div>`);
+          document.getElementById('rj-ok').onclick = async () => {
+            const why = document.getElementById('rj-reason').value.trim();
+            if (why.length < 3) { document.getElementById('rj-err').textContent = 'Please write the reason.'; return; }
+            document.getElementById('rj-ok').disabled = true;
+            const { error } = await sb.rpc('respond_replacement', { p_leave_id: id, p_accept: false, p_reason: why });
+            if (error) { document.getElementById('rj-ok').disabled = false; document.getElementById('rj-err').textContent = error.message; return; }
+            txDlgClose(); showToast('Rejected. The Principal and the requesting teacher have been informed.'); await syncTeacherPortalData();
+          };
+          return;
+        }
+        if (act === 'accept') {
           document.querySelectorAll('[data-repl]').forEach(x => x.disabled = true);
-          const { error } = await sb.rpc('respond_replacement', { p_leave_id: id, p_accept: act === 'accept' });
+          const { error } = await sb.rpc('respond_replacement', { p_leave_id: id, p_accept: true, p_reason: null });
           if (error) { showToast(error.message, 'error'); await syncTeacherPortalData(); return; }
           if (act === 'accept') {
             await loadCoverageState(true);
@@ -1730,23 +1747,6 @@
             showToast(c && c.from_date > getISTNow().dateStr ? `Accepted. Coverage starts on ${c.from_date}.` : 'Accepted. You can now switch to the replacement class from the top bar.');
           } else showToast('Request rejected. The teacher has been informed.');
           await syncTeacherPortalData(); return;
-        }
-        if (act === 'repick') {
-          const lv = leaveList.find(x => String(x.id) === id); if (!lv) return;
-          const { data, error } = await sb.rpc('replacement_candidates', { p_from: lv.leave_date, p_to: lv.to_date || lv.leave_date });
-          if (error) { showToast(error.message, 'error'); return; }
-          txDialog(`<div class="modal-head"><h2 class="modal-title">Choose another teacher</h2><button type="button" class="btn small" onclick="txDlgClose()">✕</button></div>
-            <div class="stu-meta">${escapeHtml(lv.leave_date)}${lv.to_date && lv.to_date !== lv.leave_date ? ' → ' + escapeHtml(lv.to_date) : ''}</div>
-            <div class="field"><label>Replacement teacher</label><select id="rp-sel"><option value="">Select colleague</option>${(data || []).map(t => `<option value="${escapeHtml(t.id)}" ${t.available ? '' : 'disabled'}>${escapeHtml(t.full_name)} (${escapeHtml(t.assigned_class || 'Faculty')})${t.available ? '' : ' — ' + escapeHtml(t.reason || 'Not available')}</option>`).join('')}</select></div>
-            <div class="tx-err" id="rp-err"></div>
-            <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" onclick="txDlgClose()">Cancel</button><button id="rp-ok" type="button" class="btn primary">Send request</button></div>`);
-          document.getElementById('rp-ok').onclick = async () => {
-            const v = document.getElementById('rp-sel').value; if (!v) { document.getElementById('rp-err').textContent = 'Select a teacher.'; return; }
-            document.getElementById('rp-ok').disabled = true;
-            const r = await sb.rpc('set_replacement', { p_leave_id: id, p_teacher_id: v });
-            if (r.error) { document.getElementById('rp-ok').disabled = false; document.getElementById('rp-err').textContent = r.error.message; return; }
-            txDlgClose(); showToast('Request sent to the new teacher.'); await syncTeacherPortalData();
-          };
         }
       });
       // Class switcher in the header
