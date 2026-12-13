@@ -1069,6 +1069,7 @@
 
           await enterTeacherPortal(authRes.data.user, rawId);
         } catch (err) {
+          if (/invalid|credential|password/i.test(String(err.message || ''))) sb.rpc('log_failed_login', { p_email: String(rawId || '').toLowerCase() }).then(() => {}, () => {});
           setLoginError(err.message || 'Unable to sign in.');
         } finally {
           submitBtn.disabled = false;
