@@ -1304,6 +1304,16 @@
       async function enterTeacherPortal(user, rawIdentifier = '') {
         sessionUser = user;
 
+        // 0. Block everything if the school is paused (database rules also block the data)
+        try {
+          const pz = await sb.rpc('my_school_is_paused');
+          if (pz && pz.data === true) {
+            await sb.auth.signOut();
+            setLoginError('This school is paused. Please contact SARASWATI support.');
+            return;
+          }
+        } catch (e) { /* function not installed yet: continue */ }
+
         // 1. Lookup teacher record by auth user_id
         let { data: tData, error: tErr } = await sb
           .from('teachers')
@@ -3066,6 +3076,15 @@
         if (replTimer) clearInterval(replTimer);
         const poll = async () => {
           if (!teacherRow || document.hidden) return;
+          try {
+            const pz = await sb.rpc('my_school_is_paused');
+            if (pz && pz.data === true) {
+              showToast('This school is paused. Please contact SARASWATI support.', 'error');
+              document.getElementById('signout-btn')?.click();
+              setTimeout(() => setLoginError('This school is paused. Please contact SARASWATI support.'), 300);
+              return;
+            }
+          } catch (e) {}
           const changed = await loadCoverageState(true);
           renderHeader(); renderLeaveView();
           if (changed) await syncTeacherPortalData();
