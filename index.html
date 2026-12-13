@@ -677,7 +677,14 @@
 
       <!-- TAB 3: SYLLABUS & SATURDAY TESTS -->
       <section id="tab-academics" class="tab-panel" style="display:none;flex-direction:column;gap:14px">
-        <form id="syllabus-update-form" class="panel" novalidate>
+        <div class="panel">
+          <div class="panel-head"><div>
+            <h2 class="panel-title">Syllabus Progress</h2>
+            <p class="panel-sub">Upcoming. This feature is coming soon.</p>
+          </div></div>
+          <div class="empty-box">Syllabus tracking is not available yet. It will be added in a future update.</div>
+        </div>
+        <form id="syllabus-update-form" class="panel" novalidate style="display:none">
           <div class="panel-head">
             <div>
               <h2 class="panel-title">Update Syllabus Progress</h2>
@@ -709,7 +716,7 @@
           </div>
         </form>
 
-        <div class="panel">
+        <div class="panel" style="display:none">
           <div class="panel-head">
             <div>
               <h2 class="panel-title">Syllabus Tracker</h2>
@@ -852,6 +859,9 @@
         }[ch]));
       }
 
+      // DPDP: parent WhatsApp is allowed only after verified parent consent; phone numbers are shown masked.
+      function consentOk(stu) { return !!(stu && stu.consent_verified && stu.parent_phone_verified); }
+      function maskPhone(p) { const d = String(p || '').replace(/\D/g, ''); return d.length >= 4 ? '+91 ******' + d.slice(-4) : '—'; }
       function digitsOnly(value) {
         return String(value || '').replace(/\D/g, '');
       }
@@ -1581,11 +1591,13 @@
             <div class="item-card">
               <div style="min-width:0">
                 <div class="stu-name tabular-nums">#${escapeHtml(roll)} · ${escapeHtml(stu.full_name || 'Student')}</div>
-                <div class="stu-meta">Adm: ${escapeHtml(stu.admission_number || '—')} · Parent: ${escapeHtml(stu.parent_name || '—')} · ${escapeHtml(phoneDigits || '—')}</div>
+                <div class="stu-meta">Adm: ${escapeHtml(stu.admission_number || '—')} · Parent: ${escapeHtml(stu.parent_name || '—')} · ${escapeHtml(maskPhone(phoneDigits))}</div>
               </div>
-              ${hasValidPhone
-                ? `<a class="btn small primary" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`
-                : `<span class="badge warn">No 10-digit #</span>`
+              ${!hasValidPhone
+                ? `<span class="badge warn">No 10-digit #</span>`
+                : !consentOk(stu)
+                  ? `<span class="badge warn">Parent consent pending</span>`
+                  : `<a class="btn small primary" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`
               }
             </div>
           `;
@@ -2574,7 +2586,7 @@
         }
         const row = s => { const r = V.results[s.id];
           return `<tr><td>${escapeHtml(s.roll_no)}</td><td>${escapeHtml(s.full_name)}</td><td>${fmtMark(r.marks_obtained)}/${fmtMark(r.max_marks)}</td><td>${Math.round(r.percentage * 10) / 10}%</td><td><span class="tx-tag ${r.tag === 'Good' ? 'good' : 'bad'}">${escapeHtml(r.tag)}</span></td>
-          <td style="white-space:nowrap"><button type="button" class="btn small" data-val="open" data-id="${escapeHtml(s.id)}">Edit</button> ${s.parent_phone ? `<button type="button" class="btn small" data-val="wa" data-id="${escapeHtml(s.id)}">WhatsApp</button>` : ''}</td></tr>`; };
+          <td style="white-space:nowrap"><button type="button" class="btn small" data-val="open" data-id="${escapeHtml(s.id)}">Edit</button> ${s.parent_phone && consentOk(s) ? `<button type="button" class="btn small" data-val="wa" data-id="${escapeHtml(s.id)}">WhatsApp</button>` : ''}</td></tr>`; };
         const tbl = list => `<div style="overflow-x:auto"><table class="tx-table" style="min-width:430px"><tr><th>Roll</th><th>Student</th><th>Marks</th><th>%</th><th>Status</th><th></th></tr>${list.map(row).join('')}</table></div>`;
         txOv('tx-val', `<div class="tx-bar"><h2>Valuation · ${escapeHtml(t.subject)} · ${escapeHtml(t.class_name)} - ${escapeHtml(t.section)}</h2><button type="button" class="btn small" data-val="close">✕ Close</button></div>
           <div class="tx-body">
@@ -2652,7 +2664,7 @@
         if (a === 'editm') { V.edit = true; return renderVal(); }
         if (a === 'tag') { V.tag = b.dataset.v; V.manual = true; return txValUpdate(); }
         if (a === 'wa') {
-          const s = activeStudents.find(x => String(x.id) === b.dataset.id), r = V.results[s.id]; let ph = String(s.parent_phone || '').replace(/\D/g, ''); if (ph.length === 10) ph = '91' + ph;
+          const s = activeStudents.find(x => String(x.id) === b.dataset.id), r = V.results[s.id]; if (!consentOk(s)) { showToast('Parent consent is pending. Ask the Principal to record it.', 'warn'); return; } let ph = String(s.parent_phone || '').replace(/\D/g, ''); if (ph.length === 10) ph = '91' + ph;
           const msg = `Dear Parent, ${s.full_name} (Roll ${s.roll_no}) scored ${fmtMark(r.marks_obtained)}/${fmtMark(r.max_marks)} (${Math.round(r.percentage * 10) / 10}%) in the ${V.t.subject} Saturday Test dated ${V.t.test_date || ''}. Result: ${r.tag}. — ${schoolRow?.name || 'School'}`;
           window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, '_blank'); return;
         }
